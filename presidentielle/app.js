@@ -2,7 +2,7 @@
    Un seul booster, qui mélange tous les partis ; un classeur par parti. */
 (() => {
   'use strict';
-  const { CHECKED_ON, RARITIES, RARITY_ORDER, SLOTS, SRC, PARTIES, CARDS } = window.SCRUTIN;
+  const { CHECKED_ON, RARITIES, RARITY_ORDER, PARTIES, CARDS } = window.SCRUTIN;
   const byId = new Map(CARDS.map(c => [c.id, c]));
   const partyById = new Map(PARTIES.map(p => [p.id, p]));
   const $ = (s, r = document) => r.querySelector(s);
@@ -20,13 +20,14 @@
     left: '<path d="M15 5l-7 7 7 7"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    star: '<path d="m12 2.5 2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/>',
     external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     skip: '<path d="M4 6v12l8-6zM12 6v12l8-6z"/>'
   };
   const icon = (n, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 
   /* ───────── État ───────── */
-  const KEY = 'scrutin-demo-v2';
+  const KEY = 'scrutin-demo-v3';
   const START = { owned: {}, tokens: 10 };
   function load() {
     try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.owned) return Object.assign({}, START, s); } catch (e) { /* stockage indisponible */ }
@@ -39,8 +40,8 @@
 
   /* ───────── Un seul booster : 5 cartes, tous partis confondus ───────── */
   const PACK_SIZE = 5;
-  const WEIGHTS = { commune: 62, peu: 28, rare: 8, ultra: 2 };
-  const DEMO_BOOST = { commune: 1, peu: 1, rare: 2, ultra: 4 }; // la maquette montre plus souvent les cartes rares
+  const WEIGHTS = Object.fromEntries(RARITY_ORDER.map(r => [r, RARITIES[r].weight]));
+  const DEMO_BOOST = { commune: 1, peu: 1, rare: 2, ultra: 3, legend: 8 }; // la maquette montre plus souvent les cartes rares
   const POOL = CARDS.map(c => c.id);
   function drawOne(minRank, taken) {
     const byR = {};
@@ -51,16 +52,17 @@
     const list = byR[pick];
     return list[Math.floor(Math.random() * list.length)];
   }
-  function drawPack() {
+  function drawPack(forceLegend) {
     const out = [];
     for (let i = 0; i < PACK_SIZE - 1; i++) out.push(drawOne(1, out));
-    out.push(drawOne(2, out)); // la dernière carte est au moins peu commune ; pas de doublon dans un booster
+    out.push(forceLegend ? drawOne(5, out) : drawOne(2, out)); // la dernière carte est au moins peu commune ; pas de doublon dans un booster
     return out.sort((a, z) => rank(byId.get(a)) - rank(byId.get(z)));
   }
 
   /* ───────── Cartes ───────── */
   const initials = name => { const w = name.split(' '); return (w[0][0] + (w[1] || w[0])[0]).toUpperCase(); };
-  const gems = r => `<span class="gems r-${r}" aria-hidden="true">${r === 'ultra' ? icon('bolt') : '<i></i>'.repeat(RARITIES[r].rank)}</span>`;
+  const gems = r => `<span class="gems r-${r}" aria-hidden="true">${r === 'legend' ? icon('star') : r === 'ultra' ? icon('bolt') : '<i></i>'.repeat(RARITIES[r].rank)}</span>`;
+  const roleOf = c => c.kind === 'mayor' ? (c.rarity === 'peu' ? 'Maire' : c.role) : c.role;
   function cardHTML(c, o = {}) {
     const p = partyById.get(c.party), R = RARITIES[c.rarity], tag = o.tag || 'button';
     return `<${tag} class="card r-${c.rarity} ${o.compact ? 'compact' : ''} ${o.cls || ''}" data-id="${c.id}" ${tag === 'button' ? 'type="button"' : ''}
@@ -69,9 +71,10 @@
         <span class="c-mono">${esc(initials(c.name))}</span>
         ${c.photo ? `<img src="${esc(c.photo.file)}" alt="" loading="lazy" decoding="async" style="object-position:${esc(c.photo.focus || '50% 20%')}" onerror="this.remove()">` : ''}
       </span>
-      <span class="c-top"><span class="c-party">${esc(p.short)}</span>${gems(c.rarity)}</span>
-      <span class="c-cap"><span class="c-name">${esc(c.name)}</span><span class="c-role">${esc(c.role)}</span><span class="c-place">${esc(c.place)}</span></span>
-      ${c.candidate ? '<span class="c-badge">Candidat·e 2027</span>' : ''}
+      <span class="c-top"><span class="c-party">${esc(c.label || p.short)}</span>${gems(c.rarity)}</span>
+      <span class="c-cap">${c.rarity === 'legend' ? '<span class="c-kicker">Présidentielle 2027</span>' : ''}<span class="c-name">${esc(c.name)}</span><span class="c-role">${esc(c.rarity === 'legend' ? 'Candidat·e à l\'Élysée' : roleOf(c))}</span><span class="c-place">${esc(c.rarity === 'legend' ? p.name : c.place)}</span></span>
+      ${c.candidate && c.rarity !== 'legend' ? '<span class="c-badge">Candidat·e 2027</span>' : ''}
+      ${c.rarity === 'legend' ? '<span class="c-tri"><i></i><i></i><i></i></span>' : ''}
       <span class="c-foil"></span>
       ${o.isNew ? '<span class="c-new">Nouveau</span>' : ''}
       ${o.count > 1 ? `<span class="c-count">×${o.count}</span>` : ''}
@@ -85,7 +88,7 @@
         <span class="pack-kicker">Présidentielle</span>
         <span class="pack-year">2027</span>
         <span class="pack-stripes">${PARTIES.map(p => `<i style="background:${p.color}"></i>`).join('')}</span>
-        <span class="pack-meta">${PACK_SIZE} cartes · ${PARTIES.length} partis</span>
+        <span class="pack-meta">${PACK_SIZE} cartes · ${CARDS.length} à collectionner</span>
       </span>
       <span class="pack-shine"></span>
     </span>`;
@@ -109,7 +112,7 @@
     $('#view').innerHTML = r === 'collection' ? (arg && partyById.has(arg) ? viewParty(partyById.get(arg)) : viewCollection()) : r === 'infos' ? viewInfos() : viewHome();
     window.scrollTo(0, 0);
   }
-  const progress = p => { const ids = p.slots.filter(Boolean); return { n: ids.filter(isOwned).length, t: ids.length }; };
+  const progress = p => { const ids = p.slots.filter(s => typeof s === 'string'); return { n: ids.filter(isOwned).length, t: ids.length }; };
 
   /* Accueil : le booster, un bouton, la progression par parti */
   function viewHome() {
@@ -131,47 +134,56 @@
   function viewCollection() {
     const have = CARDS.filter(c => isOwned(c.id)).length;
     return `<section class="coll">
-      <header class="page-head"><h1>Collection</h1><p>${have} / ${CARDS.length} élus · ${PARTIES.length} partis, par ordre alphabétique</p></header>
+      <header class="page-head"><h1>Collection</h1><p>${have} / ${CARDS.length} cartes · ${PARTIES.length - 1} partis par ordre alphabétique, puis les maires des autres étiquettes</p></header>
       <div class="tiles">${PARTIES.map(p => {
         const g = progress(p), done = g.t && g.n === g.t;
         return `<a class="tile ${done ? 'done' : ''}" href="#collection/${p.id}" style="--pc:${p.color}">
           <span class="ring" style="--v:${g.t ? g.n / g.t : 0}"><b>${g.n}</b></span>
-          <span class="t-name">${esc(p.name)}</span><span class="t-sub">${g.n} sur ${g.t}${p.missing.length ? ` · ${p.missing.length} à compléter` : ''}</span>
+          <span class="t-name">${esc(p.name)}</span><span class="t-sub">${g.n} sur ${g.t} · ${plural(p.counts.mayors, 'maire')}${p.missing.length ? ` · ${p.missing.length} à compléter` : ''}</span>
         </a>`;
       }).join('')}</div>
     </section>`;
   }
+  function slotHTML(s) {
+    if (typeof s === 'object') return `<div class="slot empty"><b>À compléter</b><small>${RARITIES[s.empty].label}</small></div>`;
+    const c = byId.get(s);
+    return isOwned(s) ? cardHTML(c, { compact: true, count: count(s) })
+      : `<button class="slot r-${c.rarity}" type="button" data-locked="${s}" aria-label="Carte ${pad(c.no)} non obtenue">${gems(c.rarity)}<b>${pad(c.no)}</b>${c.kind === 'mayor' ? `<small>${esc(c.place)}</small>` : ''}</button>`;
+  }
   function viewParty(p) {
     const g = progress(p);
+    const figs = p.slots.slice(0, p.counts.figures), mayors = p.slots.slice(p.counts.figures);
     return `<section class="coll party" style="--pc:${p.color}">
       <a class="back" href="#collection">${icon('left')}Collection</a>
       <header class="party-head"><span class="ph-sigle">${esc(p.short)}</span><h1>${esc(p.name)}</h1><p>${g.n} / ${g.t} obtenues</p><span class="ph-bar"><i style="width:${g.t ? g.n / g.t * 100 : 0}%"></i></span></header>
-      <div class="binder">${p.slots.map((id, i) => {
-        if (!id) return `<div class="slot empty"><b>À compléter</b><small>${RARITIES[SLOTS[i]].label}</small></div>`;
-        const c = byId.get(id);
-        return isOwned(id) ? cardHTML(c, { compact: true, count: count(id) })
-          : `<button class="slot" type="button" data-locked="${id}" aria-label="Carte ${pad(c.no)} non obtenue">${gems(c.rarity)}<b>${pad(c.no)}</b></button>`;
-      }).join('')}</div>
+      ${figs.length ? `<h2 class="b-title">Têtes d'affiche<small>${figs.length}</small></h2><div class="binder">${figs.map(slotHTML).join('')}</div>` : ''}
+      ${mayors.length ? `<h2 class="b-title">Maires<small>${mayors.length} · élus en mars 2026</small></h2><div class="binder">${mayors.map(slotHTML).join('')}</div>` : ''}
     </section>`;
   }
 
   /* Règles et sources */
   function viewInfos() {
-    const used = [...new Set(CARDS.map(c => c.src))].filter(k => SRC[k].url);
-    const toCheck = CARDS.filter(c => c.checked !== 'source').length;
-    const photos = CARDS.filter(c => c.photo);
+    const uniq = list => [...new Map(list.filter(s => s && s.url).map(s => [s.url, s])).values()];
+    const figSrc = uniq(CARDS.filter(c => c.kind !== 'mayor').map(c => c.source));
+    const mayorSrc = uniq(CARDS.filter(c => c.kind === 'mayor').map(c => c.source));
+    const quotes = CARDS.filter(c => c.quote);
+    const photos = CARDS.filter(c => c.photo && c.kind !== 'legend');
+    const li = s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}${icon('external')}</a></li>`;
     return `<section class="infos">
-      <header class="page-head"><h1>Règles et sources</h1><p>Vérifié le ${CHECKED_ON}</p></header>
+      <header class="page-head"><h1>Règles et sources</h1><p>Vérifié le ${CHECKED_ON} · ${CARDS.length} cartes</p></header>
       <div class="block"><h2>Neutralité</h2>
-        <p>Chaque parti a la même collection : une ultra rare, une rare, deux peu communes, deux communes. Les partis sont présentés par ordre alphabétique. Les cartes n'indiquent que des faits : nom, fonction, territoire. Les parcours se limitent à la formation et aux mandats. Chaque candidat a exactement trois mesures de programme, avec leur source ; une mesure relevée par un comparateur plutôt que dans un document du candidat est marquée « source secondaire ».</p>
-        <p>Pas de logo. Les photos viennent de Wikimedia Commons, sous licence libre et créditées ; sans photo libre, la carte affiche des initiales.</p></div>
+        <p>Chaque parti a les mêmes emplacements : son candidat en ultra rare et en légendaire, puis une ultra rare, trois rares et deux peu communes pour les personnalités de son camp. Un emplacement sans personne vérifiée reste « À compléter ». Les partis sont présentés par ordre alphabétique.</p>
+        <p>Les maires des villes de plus de 30 000 habitants et des chefs-lieux sont rangés selon le parti ou la nuance indiqués par la source ; ceux des autres étiquettes sont dans « Divers ». Leur nombre par parti reflète les résultats de mars 2026.</p>
+        <p>Les cartes n'indiquent que des faits : nom, fonction, territoire. La seule citation est la déclaration de candidature de chaque candidat, mot pour mot et sourcée. Les parcours se limitent à la formation et aux mandats. Chaque candidat a trois mesures de programme sourcées.</p>
+        <p>Pas de logo : les drapeaux de parti sont une simple couleur et un sigle. Les photos viennent de Wikimedia Commons, sous licence libre et créditées ; sinon, la carte affiche des initiales.</p></div>
       <div class="block"><h2>Raretés</h2><ul class="dlist">${RARITY_ORDER.slice().reverse().map(r => `<li>${rarLine(r)}<span>${RARITIES[r].desc}</span></li>`).join('')}</ul></div>
-      <div class="block"><h2>Sources des fonctions</h2>
-        <p>${plural(toCheck, 'carte')} reposent sur un mandat antérieur à 2026 et sont marquées « à reconfirmer ».</p>
-        <ul class="src">${used.map(k => `<li><a href="${SRC[k].url}" target="_blank" rel="noopener">${esc(SRC[k].label)}${icon('external')}</a></li>`).join('')}</ul></div>
-      ${photos.length ? `<div class="block"><h2>Crédits photo</h2><ul class="src">${photos.map(c => `<li><a href="${esc(c.photo.url)}" target="_blank" rel="noopener">${esc(c.name)} : ${esc(c.photo.author)}, ${esc(c.photo.license)}${icon('external')}</a></li>`).join('')}</ul></div>` : ''}
+      <div class="block"><h2>Citations des légendaires</h2><ul class="src">${quotes.map(c => `<li><a href="${esc(c.quote.url)}" target="_blank" rel="noopener">${esc(c.name)} : ${esc(c.quote.label)}${icon('external')}</a></li>`).join('')}</ul></div>
+      <div class="block"><h2>Sources des personnalités</h2><ul class="src">${figSrc.map(li).join('')}</ul></div>
+      <details class="block"><summary><h2>Sources des maires</h2><small>${mayorSrc.length} pages</small></summary><ul class="src">${mayorSrc.map(li).join('')}</ul></details>
+      ${photos.length ? `<details class="block"><summary><h2>Crédits photo</h2><small>${photos.length} photos</small></summary><ul class="src">${photos.map(c => `<li><a href="${esc(c.photo.url)}" target="_blank" rel="noopener">${esc(c.name)} : ${esc(c.photo.author)}, ${esc(c.photo.license)}${icon('external')}</a></li>`).join('')}</ul></details>` : ''}
       <div class="block"><h2>Démo</h2><div class="row">
         <button class="btn btn-ghost" type="button" data-demo="tokens">+ 10 boosters</button>
+        <button class="btn btn-ghost" type="button" data-demo="legend">Voir une légendaire</button>
         <button class="btn btn-ghost" type="button" data-demo="all">Tout obtenir</button>
         <button class="btn btn-ghost" type="button" data-demo="reset">Réinitialiser</button></div></div>
     </section>`;
@@ -180,23 +192,23 @@
   /* ───────── Fiche ───────── */
   const sheet = $('#sheet');
   function openCard(id) {
-    const c = byId.get(id), p = partyById.get(c.party), s = SRC[c.src];
+    const c = byId.get(id), p = partyById.get(c.party), s = c.source || {};
     sheet.innerHTML = `<div class="sheet-panel" style="--pc:${p.color}">
       <button class="icon-btn sheet-close" type="button" data-close aria-label="Fermer">${icon('close')}</button>
       <div class="detail">
         ${cardHTML(c, { tag: 'div', cls: 'hero-card' })}
-        <div class="d-head">${rarLine(c.rarity)}<h2>${esc(c.name)}</h2><p>${esc(c.role)} · ${esc(c.place)}</p></div>
+        <div class="d-head">${rarLine(c.rarity)}<h2>${esc(c.name)}</h2><p>${esc(c.kind === 'mayor' ? 'Maire de ' + c.place : c.role + ' · ' + c.place)}</p></div>
+        ${c.quote ? `<figure class="quote"><blockquote>« ${esc(c.quote.text)} »</blockquote><figcaption><a href="${esc(c.quote.url)}" target="_blank" rel="noopener">${esc(c.quote.label)}${icon('external')}</a></figcaption></figure>` : ''}
         <dl class="facts">
-          <div><dt>Parti</dt><dd>${esc(p.name)}</dd></div>
+          <div><dt>${c.party === 'div' ? 'Étiquette' : 'Parti'}</dt><dd>${esc(c.party === 'div' ? c.label : p.name)}</dd></div>
+          ${c.kind === 'mayor' ? `<div><dt>Commune</dt><dd>${esc(c.place)}${c.dept && c.dept !== c.place ? ` (${esc(c.dept)})` : ''}</dd></div>${c.pop ? `<div><dt>Population</dt><dd>${c.pop.toLocaleString('fr-FR')} hab.</dd></div>` : ''}` : ''}
           ${c.candidate ? `<div><dt>Présidentielle</dt><dd>${esc(c.candidate)}</dd></div>` : ''}
           <div><dt>Exemplaires</dt><dd>${count(id)}</dd></div>
         </dl>
         ${c.program ? `<section class="panel prog"><h3>Programme 2027<small>${c.program.length} mesures</small></h3><ol>${c.program.map(m => `<li><p>${esc(m.text)}</p><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.label)}${m.primary ? '' : ' · source secondaire'}${icon('external')}</a></li>`).join('')}</ol></section>` : ''}
-        <section class="panel bio"><h3>Parcours</h3>${c.bio ? `<p class="born">Naissance : ${esc(c.bio.born)}</p><ul>${c.bio.items.map(t => `<li>${esc(t)}</li>`).join('')}</ul><a href="${esc(c.bio.src)}" target="_blank" rel="noopener">Wikipédia, lu le ${CHECKED_ON}${icon('external')}</a>` : '<p class="born">Biographie à compléter : aucune source vérifiée trouvée.</p>'}</section>
+        ${c.kind === 'mayor' && !c.bio ? '' : `<section class="panel bio"><h3>Parcours</h3>${c.bio ? `<p class="born">Naissance : ${esc(c.bio.born)}</p><ul>${c.bio.items.map(t => `<li>${esc(t)}</li>`).join('')}</ul><a href="${esc(c.bio.src)}" target="_blank" rel="noopener">Wikipédia, lu le ${CHECKED_ON}${icon('external')}</a>` : '<p class="born">Biographie à compléter : aucune source vérifiée trouvée.</p>'}</section>`}
         ${c.photo ? `<p class="srcline">Photo : <a href="${esc(c.photo.url)}" target="_blank" rel="noopener">${esc(c.photo.author)}, ${esc(c.photo.license)}, via Wikimedia Commons</a></p>` : ''}
-        <p class="srcline ${c.checked}">${c.checked === 'source'
-          ? `Fonction : ${s.url ? `<a href="${s.url}" target="_blank" rel="noopener">${esc(s.label)}</a>` : esc(s.label)} · vérifié le ${CHECKED_ON}`
-          : 'Fonction : mandat antérieur à 2026, à reconfirmer avant publication.'}</p>
+        <p class="srcline">${c.kind === 'mayor' ? 'Élection' : 'Fonction'} : ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>` : esc(s.label || '')} · vérifié le ${CHECKED_ON}</p>
       </div></div>`;
     sheet.hidden = false; sheet.scrollTop = 0; document.body.classList.add('no-scroll');
   }
@@ -218,7 +230,7 @@
   function openDrawer() {
     drawer.innerHTML = `<div class="drawer" role="dialog" aria-modal="true"><div class="grip"></div><h3>Chances d'obtention</h3>
       <ul class="dlist">${RARITY_ORDER.slice().reverse().map(r => `<li>${rarLine(r)}<span>${RARITIES[r].odds}</span></li>`).join('')}</ul>
-      <p class="note">Par carte. ${PACK_SIZE} cartes par booster, tous partis confondus. La dernière est au moins peu commune, jamais deux fois la même carte dans un booster. La démo augmente ces taux pour montrer les cartes rares.</p>
+      <p class="note">Par carte. ${PACK_SIZE} cartes par booster, tous partis confondus. La dernière est au moins peu commune, jamais deux fois la même carte dans un booster. La démo augmente ces taux pour montrer les cartes rares et légendaires.</p>
       <button class="btn btn-ghost" type="button" data-drawer-close>Fermer</button></div>`;
     drawer.hidden = false;
   }
@@ -226,11 +238,11 @@
 
   /* ───────── Ouverture : une carte à la fois ───────── */
   const stage = $('#stage');
-  const run = { pulls: [], before: null, i: 0, flipped: false, timer: 0 };
-  function openBooster() {
+  const run = { pulls: [], before: null, i: 0, flipped: false, timer: 0, seq: 0, legend: false, force: false };
+  function openBooster(forceLegend = false) {
     if (state.tokens < 1) { toast('Plus de boosters. Ajoutez-en depuis Sources, rubrique Démo.'); return; }
     closeDrawer(); if (!sheet.hidden) { sheet.hidden = true; sheet.innerHTML = ''; }
-    Object.assign(run, { pulls: [], before: null, i: 0, flipped: false });
+    Object.assign(run, { pulls: [], before: null, i: 0, flipped: false, legend: false, force: forceLegend });
     stage.hidden = false; document.body.classList.add('no-scroll');
     stage.style.removeProperty('--pc');
     stage.innerHTML = `<div class="st-glow"></div><div class="st-fx" id="fx"></div>
@@ -245,7 +257,7 @@
     const btn = $('[data-tear]', stage);
     if (!btn || btn.disabled) return;
     btn.disabled = true;
-    state.tokens -= 1; run.pulls = drawPack(); run.before = new Set(Object.keys(state.owned).filter(isOwned));
+    state.tokens -= 1; run.pulls = drawPack(run.force); run.before = new Set(Object.keys(state.owned).filter(isOwned));
     save(); renderChrome();
     $('.hint', stage).textContent = ' ';
     $('.pack', btn).classList.add('opening');
@@ -253,9 +265,11 @@
     if (!stage.hidden) showReveal(0);
   }
   function showReveal(i) {
-    run.i = i; run.flipped = false;
+    run.i = i; run.flipped = false; run.legend = false; run.seq++;
+    stage.classList.remove('legend-mode');
     const c = byId.get(run.pulls[i]);
     stage.style.setProperty('--pc', partyById.get(c.party).color);
+    if (c.rarity === 'legend') return legendReveal(c);
     $('#st-inner', stage).innerHTML = `<div class="reveal">
       <span class="pips">${run.pulls.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'on' : ''}"></i>`).join('')}</span>
       <div class="flip r-${c.rarity} ${rank(c) >= 3 ? 'tease' : ''}"><span class="flip-inner"><span class="face face-back">${cardBack()}</span><span class="face face-front"></span></span></div>
@@ -274,9 +288,11 @@
     f.classList.add('flipped');
     $('.reveal .rar-line', stage).classList.add('show');
     $('.reveal .hint', stage).textContent = run.i < run.pulls.length - 1 ? 'Touchez pour continuer' : 'Touchez pour voir le résumé';
+    if (c.rarity === 'legend') { legendFinish(); return; }
     if (rank(c) >= 3) setTimeout(() => burst(rank(c) === 4 ? 120 : 50), reduced() ? 0 : 350);
   }
   function advance() {
+    if (run.legend && !run.flipped) return legendSkip();
     if (!run.flipped) return flip();
     if (run.i < run.pulls.length - 1) {
       const f = $('.flip', stage);
@@ -289,21 +305,22 @@
     save();
     const fresh = run.pulls.filter(id => !run.before.has(id));
     const sk = $('.st-skip', stage); if (sk) sk.remove();
+    run.seq++; run.legend = false; stage.classList.remove('legend-mode');
     stage.style.removeProperty('--pc');
     $('#st-inner', stage).innerHTML = `<div class="st-step">
-      <p class="st-title">${fresh.length ? plural(fresh.length, 'nouvel élu', 'nouveaux élus') : 'Que des doublons'}</p>
+      <p class="st-title">${fresh.length ? plural(fresh.length, 'nouvelle carte', 'nouvelles cartes') : 'Que des doublons'}</p>
       <div class="summary">${run.pulls.map(id => cardHTML(byId.get(id), { compact: true, isNew: fresh.includes(id) })).join('')}</div>
       <div class="st-actions"><button class="btn btn-main" type="button" data-open>Ouvrir un autre booster</button>
       <button class="link-btn" type="button" data-stage-close>Terminer</button></div></div>`;
     renderChrome();
   }
   function closeStage(rerender = true) {
-    clearTimeout(run.timer); stage.hidden = true; stage.innerHTML = '';
+    clearTimeout(run.timer); run.seq++; run.legend = false; stage.classList.remove('legend-mode'); stage.hidden = true; stage.innerHTML = '';
     document.body.classList.remove('no-scroll'); if (rerender) render();
   }
-  function burst(n) {
+  function burst(n, palette) {
     const box = $('#fx', stage); if (!box || reduced()) return;
-    const cols = ['#ffffff', '#ffd76a', '#9be7ff', '#ff9bd2', getComputedStyle(stage).getPropertyValue('--pc') || '#fff'];
+    const cols = palette || ['#ffffff', '#ffd76a', '#9be7ff', '#ff9bd2', getComputedStyle(stage).getPropertyValue('--pc') || '#fff'];
     for (let i = 0; i < n; i++) {
       const s = document.createElement('i'), a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 260;
       s.style.background = cols[i % cols.length];
@@ -312,6 +329,96 @@
       s.style.animationDelay = Math.random() * .15 + 's';
       box.appendChild(s); setTimeout(() => s.remove(), 1600);
     }
+  }
+
+
+  /* ───────── Révélation légendaire ─────────
+     1. la carte, de dos, devant les grilles de l'Élysée, de nuit ;
+     2. la caméra se rapproche, le drapeau du parti se lève derrière la carte ;
+     3. la déclaration de candidature s'écrit à l'écran, avec sa source ;
+     4. éclair blanc, le drapeau tricolore remplit l'écran et la carte se retourne.
+     Un toucher passe directement à la fin. */
+  const waveFlag = (inner, n = 18) => `<span class="wflag" style="--n:${n}">${Array.from({ length: n }, (_, k) => `<i style="--k:${k}"><b>${inner}</b></i>`).join('')}</span>`;
+  const elyseeSVG = () => `<svg class="ely" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05070f"/><stop offset="1" stop-color="#1a2140"/></linearGradient>
+      <linearGradient id="g-stone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfc6b4"/><stop offset="1" stop-color="#8d8573"/></linearGradient>
+      <linearGradient id="g-ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3a40"/><stop offset="1" stop-color="#121216"/></linearGradient>
+      <radialGradient id="g-lamp"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".95"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient>
+      <linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#b8862b"/></linearGradient>
+    </defs>
+    <rect width="400" height="300" fill="url(#g-sky)"/>
+    <g fill="#fff" opacity=".7"><circle cx="40" cy="30" r=".8"/><circle cx="120" cy="18" r=".6"/><circle cx="300" cy="26" r=".9"/><circle cx="360" cy="52" r=".6"/><circle cx="210" cy="12" r=".7"/><circle cx="80" cy="64" r=".5"/></g>
+    <g class="ely-house">
+      <rect x="40" y="118" width="320" height="96" fill="url(#g-stone)" opacity=".42"/>
+      <rect x="34" y="110" width="332" height="10" fill="#6d6659" opacity=".6"/>
+      <path d="M150 110 L200 82 L250 110 Z" fill="#b9b09d" opacity=".55"/>
+      <rect x="150" y="110" width="100" height="104" fill="#d8cfbd" opacity=".5"/>
+      ${[160, 176, 192, 208, 224, 240].map(x => `<rect x="${x - 3}" y="122" width="6" height="88" fill="#efe8da" opacity=".45"/>`).join('')}
+      ${[56, 80, 104, 128, 272, 296, 320, 344].map(x => `<rect x="${x - 6}" y="128" width="12" height="20" rx="1" fill="#ffd98a" opacity=".55"/><rect x="${x - 6}" y="166" width="12" height="22" rx="1" fill="#ffd98a" opacity=".42"/>`).join('')}
+      <rect x="190" y="176" width="20" height="38" fill="#ffcf73" opacity=".7"/>
+      <line x1="200" y1="82" x2="200" y2="58" stroke="#ddd" stroke-width="1.2"/>
+      <rect x="200" y="58" width="5" height="10" fill="#1f3f9c"/><rect x="205" y="58" width="5" height="10" fill="#fff"/><rect x="210" y="58" width="5" height="10" fill="#d6283c"/>
+    </g>
+    <rect x="0" y="214" width="400" height="86" fill="url(#g-ground)"/>
+    <g class="ely-gate">
+      <rect x="0" y="196" width="118" height="104" fill="#3e3a33"/><rect x="282" y="196" width="118" height="104" fill="#3e3a33"/>
+      <rect x="0" y="192" width="118" height="6" fill="#5b554a"/><rect x="282" y="192" width="118" height="6" fill="#5b554a"/>
+      <rect x="104" y="150" width="30" height="150" fill="#d9d0bd"/><rect x="266" y="150" width="30" height="150" fill="#d9d0bd"/>
+      <rect x="100" y="144" width="38" height="10" fill="#efe7d6"/><rect x="262" y="144" width="38" height="10" fill="#efe7d6"/>
+      <circle cx="119" cy="132" r="22" fill="url(#g-lamp)"/><circle cx="281" cy="132" r="22" fill="url(#g-lamp)"/>
+      <rect x="114" y="124" width="10" height="20" rx="2" fill="#2a2620"/><rect x="276" y="124" width="10" height="20" rx="2" fill="#2a2620"/>
+      <rect x="116" y="127" width="6" height="12" fill="#ffe2a0"/><rect x="278" y="127" width="6" height="12" fill="#ffe2a0"/>
+      ${Array.from({ length: 17 }, (_, k) => { const x = 140 + k * 7.5; const top = 176 - Math.round(Math.sin(k / 16 * Math.PI) * 14); return `<line x1="${x}" y1="${top}" x2="${x}" y2="300" stroke="#1b1b1f" stroke-width="2.2"/><path d="M${x - 2} ${top} L${x} ${top - 6} L${x + 2} ${top} Z" fill="url(#g-gold)"/>`; }).join('')}
+      <rect x="134" y="226" width="132" height="4" fill="#1b1b1f"/><rect x="134" y="268" width="132" height="4" fill="#1b1b1f"/>
+      <path d="M134 190 Q200 150 266 190" fill="none" stroke="url(#g-gold)" stroke-width="2.4"/>
+      <circle cx="200" cy="160" r="7" fill="none" stroke="url(#g-gold)" stroke-width="2"/>
+    </g>
+  </svg>`;
+  async function legendReveal(c) {
+    const p = partyById.get(c.party), seq = run.seq, alive = () => seq === run.seq && !stage.hidden;
+    run.legend = true;
+    stage.classList.add('legend-mode');
+    const pips = `<span class="pips">${run.pulls.map((_, k) => `<i class="${k < run.i ? 'done' : k === run.i ? 'on' : ''}"></i>`).join('')}</span>`;
+    $('#st-inner', stage).innerHTML = `<div class="reveal lg" style="--pc:${p.color};--pink:${p.ink}">
+      ${pips}
+      <div class="lg-scene p0">
+        <div class="lg-world">${elyseeSVG()}</div>
+        <div class="lg-tri">${waveFlag('<span class="tri"><i></i><i></i><i></i></span>', 22)}</div>
+        <div class="lg-flag"><span class="lg-pole"></span>${waveFlag(`<span class="pflag"><em>${esc(p.short)}</em></span>`)}</div>
+        <div class="lg-flash"></div>
+        <figure class="lg-quote"><blockquote></blockquote><figcaption></figcaption></figure>
+        <p class="lg-place">Palais de l'Élysée · Paris</p>
+        <div class="lg-card"><div class="flip r-legend"><span class="flip-inner"><span class="face face-back">${cardBack()}</span><span class="face face-front"></span></span></div></div>
+      </div>
+      ${rarLine(c.rarity)}<p class="hint">Touchez pour passer</p></div>`;
+    if (!$('.st-skip', stage)) stage.insertAdjacentHTML('beforeend', `<button class="link-btn st-skip" type="button" data-skip>Tout révéler ${icon('skip')}</button>`);
+    if (reduced()) return legendSkip();
+    const scene = $('.lg-scene', stage), set = k => scene.className = 'lg-scene ' + k;
+    await wait(300); if (!alive()) return; set('p1');               // plan large devant les grilles
+    await wait(1500); if (!alive()) return; set('p1 p2');            // la caméra avance, drapeau du parti
+    await wait(1700); if (!alive()) return; set('p1 p2 p3');         // citation
+    const q = c.quote || { text: '', label: '' };
+    const bq = $('.lg-quote blockquote', scene), cap = $('.lg-quote figcaption', scene);
+    const full = `« ${q.text} »`;
+    for (let k = 1; k <= full.length; k += 2) { if (!alive()) return; bq.textContent = full.slice(0, k); await new Promise(r => setTimeout(r, 22)); }
+    bq.textContent = full; cap.textContent = `${c.name} · ${q.label}`;
+    await wait(Math.min(3200, 1400 + full.length * 14)); if (!alive()) return;
+    legendSkip();
+  }
+  function legendSkip() {
+    const scene = $('.lg-scene', stage); if (!scene || run.flipped) return;
+    run.seq++;
+    const c = byId.get(run.pulls[run.i]), q = c.quote;
+    if (q) { $('.lg-quote blockquote', scene).textContent = `« ${q.text} »`; $('.lg-quote figcaption', scene).textContent = `${c.name} · ${q.label}`; }
+    scene.className = 'lg-scene p1 p2 p3 p4';
+    setTimeout(flip, reduced() ? 0 : 420);
+  }
+  function legendFinish() {
+    const scene = $('.lg-scene', stage); if (!scene) return;
+    scene.classList.add('p5');
+    $('.reveal .hint', stage).textContent = run.i < run.pulls.length - 1 ? 'Touchez pour continuer' : 'Touchez pour voir le résumé';
+    setTimeout(() => burst(180, ['#ffffff', '#ffd76a', '#002395', '#ed2939', '#ffffff']), reduced() ? 0 : 300);
   }
 
   /* ───────── Toasts ───────── */
@@ -341,6 +448,7 @@
     if ((el = q('[data-demo]'))) {
       const k = el.dataset.demo;
       if (k === 'tokens') state.tokens += 10;
+      if (k === 'legend') { state.tokens += 1; save(); return openBooster(true); }
       if (k === 'all') CARDS.forEach(c => { if (!isOwned(c.id)) state.owned[c.id] = 1; });
       if (k === 'reset') state = JSON.parse(JSON.stringify(START));
       save(); render(); toast(k === 'reset' ? 'Collection réinitialisée.' : 'C\'est fait.');

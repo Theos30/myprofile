@@ -2,10 +2,12 @@
  * Scrutin — données de la maquette (présidentielle 2027).
  *
  * Règles éditoriales :
- *  - mêmes emplacements pour chaque parti : 1 ultra rare, 1 rare, 2 peu communes, 2 communes ;
- *  - uniquement des faits vérifiables : nom, fonction, territoire. Aucun commentaire, aucune citation ;
- *  - chaque carte porte sa source et un statut de vérification (`checked` : 'source' = lu dans la source,
- *    'a-revoir' = mandat connu avant 2026, à reconfirmer avant publication) ;
+ *  - une collection par parti (ordre alphabétique) et une collection « Divers » pour les maires des autres étiquettes ;
+ *  - chaque parti a les mêmes emplacements de personnalités : son candidat (ultra rare et légendaire), puis
+ *    1 ultra rare, 3 rares, 2 peu communes ; s'y ajoutent ses maires (communes, peu communes au-delà de 150 000 habitants) ;
+ *  - uniquement des faits vérifiables : nom, fonction, territoire. Seule citation : la déclaration de candidature,
+ *    mot pour mot et sourcée, pour chaque candidat ;
+ *  - chaque carte porte sa source ;
  *  - un emplacement sans personne vérifiée reste vide (« À compléter ») plutôt que d'être rempli au hasard ;
  *  - pas de logo ; photo seulement si elle est sous licence libre et créditée (PHOTOS), sinon un monogramme.
  * Vérification faite le 30 novembre 2026.
@@ -13,14 +15,20 @@
 window.SCRUTIN = (() => {
   const CHECKED_ON = '30 novembre 2026';
 
-  const RARITY_ORDER = ['commune', 'peu', 'rare', 'ultra'];
+  const RARITY_ORDER = ['commune', 'peu', 'rare', 'ultra', 'legend'];
   const RARITIES = {
-    commune: { label: 'Commune',     mark: '●',   rank: 1, odds: '62 %', desc: 'Maires élus en mars 2026.' },
-    peu:     { label: 'Peu commune', mark: '●●',  rank: 2, odds: '28 %', desc: 'Parlementaires et présidents de région.' },
-    rare:    { label: 'Rare',        mark: '●●●', rank: 3, odds: '8 %',  desc: 'Deuxième figure nationale du parti.' },
-    ultra:   { label: 'Ultra rare',  mark: '★',   rank: 4, odds: '2 %',  desc: 'Tête de parti : chef de file pour 2027.' }
+    commune: { label: 'Commune',     rank: 1, weight: 61.5, odds: '61,5 %', desc: 'Maires élus en mars 2026 (villes de plus de 30 000 habitants et chefs-lieux).' },
+    peu:     { label: 'Peu commune', rank: 2, weight: 26.5, odds: '26,5 %', desc: 'Parlementaires, cadres de parti et maires des plus grandes villes (plus de 150 000 habitants).' },
+    rare:    { label: 'Rare',        rank: 3, weight: 9,    odds: '9 %',    desc: 'Figures nationales autour des candidats.' },
+    ultra:   { label: 'Ultra rare',  rank: 4, weight: 2.5,  odds: '2,5 %',  desc: 'Les candidats et chefs de file, et la première figure de leur camp.' },
+    legend:  { label: 'Légendaire',  rank: 5, weight: 0.5,  odds: '0,5 %',  desc: 'Les candidats déclarés, en version Élysée, avec leur déclaration de candidature.' }
   };
-  const SLOTS = ['ultra', 'rare', 'peu', 'peu', 'commune', 'commune'];
+  /* Emplacements de « personnalités » identiques pour chaque parti, en plus du candidat et des maires */
+  const FIGURE_SLOTS = ['ultra', 'rare', 'rare', 'rare', 'peu', 'peu'];
+  const BIG_CITY = 150000; // au-delà, le maire est une carte peu commune
+
+  const W = t => 'https://fr.wikipedia.org/wiki/' + t;
+  const WP = t => ({ label: 'Wikipédia, ' + t.replace(/_/g, ' ').replace(/ \(.*\)$/, ''), url: W(t) });
 
   /* Sources consultées (lues le 30/11/2026) */
   const SRC = {
@@ -29,18 +37,14 @@ window.SCRUTIN = (() => {
     anGroups: { label: 'Assemblée nationale, modifications des groupes en 2026', url: 'https://www2.assemblee-nationale.fr/17/les-groupes-politiques/modifications-a-la-composition-des-groupes/2026' },
     anConf:   { label: 'Assemblée nationale, Conférence des présidents du 15/07/2026', url: 'https://www2.assemblee-nationale.fr/17/la-conference-des-presidents/releve-de-conclusions/reunion-du-mercredi-15-juillet-2026' },
     larcher:  { label: 'Le Club des juristes (06/10/2026)', url: 'https://www.leclubdesjuristes.com/politique/une-sixieme-election-pour-gerard-larcher-17680/' },
-    ap:       { label: 'Acteurs publics, résultats du second tour (22/03/2026)', url: 'https://acteurspublics.fr/articles/muncipales-les-resultats-dans-les-plus-grandes-villes-de-france/' },
-    mi:       { label: 'Maire-info, second tour des municipales (23/03/2026)', url: 'https://www.maire-info.com/elections-municipales/les-premiers-enseignements-du-second-tour-des-municipales-article-30612' },
     rn1:      { label: 'Public Sénat, premier tour des municipales (16/03/2026)', url: 'https://www.publicsenat.fr/actualites/politique/municipales-2026-la-montee-notable-du-rassemblement-national-des-le-premier-tour' },
-    hor:      { label: 'Public Sénat, Horizons après les municipales (23/03/2026)', url: 'https://www.publicsenat.fr/actualites/politique/un-parti-deja-solide-et-bien-implante-malgre-la-perte-de-nice-horizons-consolide-son-assise-dans-les-villes-et-met-le-cap-vers-2027' },
-    ren:      { label: 'Public Sénat, Renaissance après le premier tour (15/03/2026)', url: 'https://www.publicsenat.fr/actualites/politique/renaissance-poursuit-son-implantation-territoriale-revendique-gabriel-attal' },
-    bes:      { label: 'maCommune.info, résultats du Doubs (22/03/2026)', url: 'https://www.macommune.info/municipales-2026-les-resultats-definitifs-des-sept-communes-ayant-un-deuxieme-tour-dans-le-doubs/' },
-    std:      { label: 'AllAfrica, Saint-Denis (16/03/2026)', url: 'https://fr.allafrica.com/stories/202603160717.html' },
-    mandat24: { label: 'Mandat obtenu en 2024 ou avant, à reconfirmer', url: '' }
+    pEco: WP('Les_Écologistes'), pLfi: WP('La_France_insoumise'), pLr: WP('Les_Républicains'), pHor: WP('Horizons_(parti_politique)'),
+    pPcf: WP('Parti_communiste_français'), pPs: WP('Parti_socialiste_(France)'), pPp: WP('Place_publique_(parti_politique)'),
+    pRn: WP('Rassemblement_national'), pRec: WP('Reconquête_(parti_politique)'), pRen: WP('Renaissance_(parti)')
   };
 
   /* Partis : formations ayant un candidat déclaré ou désigné en novembre 2026 et des élus au Parlement.
-     Ordre alphabétique pour l'affichage. Couleurs d'usage, sans logo. */
+     Ordre alphabétique pour l'affichage ; « Divers » regroupe à la fin les maires des autres étiquettes. Couleurs d'usage, sans logo. */
   const PARTIES = [
     { id: 'eco',  name: 'Les Écologistes',          short: 'Écologistes',    color: '#3f8a4f', ink: '#fff' },
     { id: 'lfi',  name: 'La France insoumise',      short: 'LFI',            color: '#b8384a', ink: '#fff' },
@@ -53,83 +57,111 @@ window.SCRUTIN = (() => {
     { id: 'rec',  name: 'Reconquête',               short: 'Reconquête',     color: '#4a3b78', ink: '#fff' },
     { id: 'ren',  name: 'Renaissance',              short: 'Renaissance',    color: '#d99a1e', ink: '#1a1405' }
   ].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  PARTIES.push({ id: 'div', name: 'Divers et autres étiquettes', short: 'Divers', color: '#6b7280', ink: '#fff', misc: true });
 
-  /* Cartes. role = fonction principale ; place = territoire ; candidate = candidat·e déclaré·e ou désigné·e pour 2027. */
+  /* Déclarations de candidature : même type de citation pour chaque candidat, mot pour mot, avec la source. */
+  const Q = (text, label, url) => ({ text, label, url });
+  const QUOTES = {
+    'marine-tondelier':   Q('Cette interview est ma déclaration officielle de candidature à l\'élection présidentielle.', 'Brut, 2026', 'https://www.brut.media/fr/articles/france/politique/marine-tondelier-la-patronne-des-ecologistes-officiellement-candidate-a-la-presidentielle-de-2027'),
+    'jean-luc-melenchon': Q('Oui, je suis candidat.', 'TF1, 20 Heures du 03/05/2026, cité par LCP', 'https://lcp.fr/actualites/presidentielle-jean-luc-melenchon-officialise-sa-candidature-pour-2027-435851'),
+    'bruno-retailleau':   Q('J\'ai pris la décision d\'être candidat à l\'élection présidentielle, car je refuse de laisser notre pays dans l\'état où il se trouve aujourd\'hui.', 'Déclaration de candidature, 12/02/2026', 'https://republicains.fr/actualites/2026/02/12/je-suis-candidat-a-lelection-presidentielle/'),
+    'edouard-philippe':   Q('Je serai candidat à la prochaine élection présidentielle.', 'Entretien au Point, 03/09/2024, cité par France 3', 'https://france3-regions.franceinfo.fr/normandie/seine-maritime/havre/je-serai-candidat-a-la-prochaine-election-presidentielle-edouard-philippe-l-ancien-premier-ministre-et-maire-du-havre-officialise-sa-candidature-3026366.html'),
+    'fabien-roussel':     Q('C\'est un choix largement réfléchi et largement soutenu, à 72 % dans mon parti, (…) avec un programme et un projet de rupture.', 'TF1, 20 Heures du 06/09/2026, dépêche AFP reprise par l\'AIP', 'https://www.aip.ci/cote-divoire-aip-inter-le-communiste-fabien-roussel-officialise-sa-candidature-a-la-presidentielle-de-2027-en-france/'),
+    'raphael-glucksmann': Q('Oui, je suis candidat à l\'élection présidentielle, je ne prends pas cette décision à la légère.', 'Annonce de candidature, cité par LCP', 'https://lcp.fr/actualites/presidentielle-2027-raphael-glucksmann-officialise-sa-candidature-et-participera-a-la'),
+    'marine-le-pen':      Q('Je suis candidate à l\'élection présidentielle.', 'TF1, 07/07/2026, cité par Euronews', 'https://fr.euronews.com/my-europe/2026/07/07/je-suis-candidate-a-lelection-presidentielle-annonce-marine-le-pen-sur-tf1'),
+    'eric-zemmour':       Q('Je serai candidat à l\'élection présidentielle.', 'Annonce du 10/11/2026, citée par LCP', 'https://lcp.fr/actualites/presidentielle-2027-eric-zemmour-officialise-sa-candidature-441871'),
+    'gabriel-attal':      Q('C\'est parce que j\'aime profondément la France, que j\'aime profondément les Français […] que j\'ai décidé d\'être candidat à la présidence de la République.', 'Mur-de-Barrez, 22/05/2026, cité par Public Sénat', 'https://www.publicsenat.fr/actualites/politique/presidentielle-2027-gabriel-attal-officialise-sa-candidature-en-aveyron')
+  };
+
+  /* Personnalités. role = fonction principale ; place = territoire ; candidate = candidat·e déclaré·e ou désigné·e pour 2027.
+     src = clé de SRC ou objet { label, url }. Les fonctions viennent des fiches Wikipédia du parti ou de la personne (infobox), lues le 30/11/2026. */
   const P = (party, rarity, name, role, place, src, checked = 'source', extra = {}) => Object.assign({ party, rarity, name, role, place, src, checked }, extra);
-  const CARDS = [
+  const FIGURES = [
     /* Les Écologistes */
-    P('eco', 'ultra',   'Marine Tondelier',   'Secrétaire nationale des Écologistes', 'National', 'psCand', 'source', { candidate: 'Candidature soumise au vote des militants le 13 décembre 2026' }),
-    P('eco', 'rare',    'Cyrielle Chatelain', 'Députée', 'Isère', 'mandat24', 'a-revoir'),
-    P('eco', 'peu',     'Yannick Jadot',      'Sénateur', 'Paris', 'mandat24', 'a-revoir'),
-    P('eco', 'peu',     'Marie Toussaint',    'Députée européenne', 'France', 'mandat24', 'a-revoir'),
-    P('eco', 'commune', 'Grégory Doucet',     'Maire', 'Lyon', 'ap'),
+    P('eco', 'ultra', 'Marine Tondelier',   'Secrétaire nationale des Écologistes', 'National', 'psCand', 'source', { candidate: 'Candidature soumise au vote des militants le 13 décembre 2026' }),
+    P('eco', 'ultra', 'Yannick Jadot',      'Sénateur', 'Paris', WP('Yannick_Jadot')),
+    P('eco', 'rare',  'Cyrielle Chatelain', 'Présidente du groupe Écologiste et social à l\'Assemblée nationale', 'Isère', WP('Cyrielle_Chatelain')),
+    P('eco', 'rare',  'Sandrine Rousseau',  'Députée', 'Paris', WP('Sandrine_Rousseau')),
+    P('eco', 'rare',  'Aminata Niakaté',    'Porte-parole des Écologistes, adjointe au maire de Paris', 'Paris', WP('Aminata_Niakaté')),
+    P('eco', 'peu',   'Marie Toussaint',    'Députée européenne, vice-présidente du groupe des Verts/ALE', 'France', WP('Marie_Toussaint')),
+    P('eco', 'peu',   'Amine Kessaci',      'Porte-parole des Écologistes', 'National', 'pEco'),
 
     /* La France insoumise */
-    P('lfi', 'ultra',   'Jean-Luc Mélenchon', 'Fondateur de La France insoumise', 'National', 'psCand', 'source', { candidate: 'Candidat déclaré le 3 mai 2026' }),
-    P('lfi', 'rare',    'Mathilde Panot',     'Présidente du groupe LFI à l\'Assemblée nationale', 'Val-de-Marne', 'anConf'),
-    P('lfi', 'peu',     'Manuel Bompard',     'Député, coordinateur national de LFI', 'Bouches-du-Rhône', 'mandat24', 'a-revoir'),
-    P('lfi', 'peu',     'Manon Aubry',        'Députée européenne', 'France', 'mandat24', 'a-revoir'),
-    P('lfi', 'commune', 'David Guiraud',      'Maire', 'Roubaix', 'mi'),
-    P('lfi', 'commune', 'Bally Bagayoko',     'Maire', 'Saint-Denis', 'std'),
+    P('lfi', 'ultra', 'Jean-Luc Mélenchon', 'Fondateur de La France insoumise', 'National', 'psCand', 'source', { candidate: 'Candidat déclaré le 3 mai 2026' }),
+    P('lfi', 'ultra', 'Manuel Bompard',     'Coordinateur de La France insoumise, député', 'Bouches-du-Rhône', WP('Manuel_Bompard')),
+    P('lfi', 'rare',  'Mathilde Panot',     'Présidente du groupe LFI à l\'Assemblée nationale', 'Val-de-Marne', 'anConf'),
+    P('lfi', 'rare',  'Manon Aubry',        'Coprésidente du groupe de la Gauche au Parlement européen', 'France', WP('Manon_Aubry')),
+    P('lfi', 'rare',  'Éric Coquerel',      'Président de la commission des Finances de l\'Assemblée nationale', 'Seine-Saint-Denis', WP('Éric_Coquerel')),
+    P('lfi', 'peu',   'Clémence Guetté',    'Vice-présidente de l\'Assemblée nationale', 'Val-de-Marne', WP('Clémence_Guetté')),
+    P('lfi', 'peu',   'Aurélie Trouvé',     'Députée', 'Seine-Saint-Denis', WP('Aurélie_Trouvé')),
 
     /* Les Républicains */
-    P('lr', 'ultra',   'Bruno Retailleau',  'Président des Républicains', 'National', 'psCand', 'source', { candidate: 'Désigné candidat par les adhérents le 19 avril 2026' }),
-    P('lr', 'rare',    'Gérard Larcher',    'Président du Sénat, réélu le 30 septembre 2026', 'Yvelines', 'larcher'),
-    P('lr', 'peu',     'Laurent Wauquiez',  'Président du groupe Droite républicaine à l\'Assemblée nationale', 'Haute-Loire', 'anConf'),
-    P('lr', 'peu',     'Xavier Bertrand',   'Président de région', 'Hauts-de-France', 'lcp'),
-    P('lr', 'commune', 'Ludovic Fagaut',    'Maire', 'Besançon', 'bes'),
-    P('lr', 'commune', 'Julien Bony',       'Maire', 'Clermont-Ferrand', 'ap'),
+    P('lr', 'ultra', 'Bruno Retailleau',        'Président des Républicains', 'National', 'psCand', 'source', { candidate: 'Désigné candidat par les adhérents le 19 avril 2026' }),
+    P('lr', 'ultra', 'Gérard Larcher',          'Président du Sénat, réélu le 30 septembre 2026', 'Yvelines', 'larcher'),
+    P('lr', 'rare',  'Laurent Wauquiez',        'Président du groupe Droite républicaine à l\'Assemblée nationale', 'Haute-Loire', 'anConf'),
+    P('lr', 'rare',  'Xavier Bertrand',         'Président de la région Hauts-de-France', 'Hauts-de-France', 'lcp'),
+    P('lr', 'rare',  'François-Xavier Bellamy', 'Vice-président délégué des Républicains, député européen', 'France', 'pLr'),
+    P('lr', 'peu',   'Othman Nasrou',           'Secrétaire général des Républicains', 'Île-de-France', 'pLr'),
+    P('lr', 'peu',   'Agnès Evren',             'Sénatrice, porte-parole des Républicains', 'Paris', 'pLr'),
 
     /* Horizons */
-    P('hor', 'ultra',   'Édouard Philippe',   'Président d\'Horizons, maire du Havre', 'National', 'psCand', 'source', { candidate: 'Candidat déclaré depuis septembre 2024' }),
-    P('hor', 'rare',    'Laurent Marcangeli', 'Président du groupe Horizons & Indépendants depuis le 31 mars 2026', 'Corse-du-Sud', 'anGroups'),
-    P('hor', 'peu',     'Paul Christophe',    'Député', 'Nord', 'anGroups'),
-    P('hor', 'peu',     'Gilles Boyer',       'Député européen', 'France', 'mandat24', 'a-revoir'),
-    P('hor', 'commune', 'Christophe Béchu',   'Maire', 'Angers', 'hor'),
-    P('hor', 'commune', 'Arnaud Robinet',     'Maire', 'Reims', 'hor'),
+    P('hor', 'ultra', 'Édouard Philippe',    'Président d\'Horizons, maire du Havre', 'National', 'psCand', 'source', { candidate: 'Candidat déclaré depuis septembre 2024' }),
+    P('hor', 'ultra', 'Christophe Béchu',    'Secrétaire général d\'Horizons, maire d\'Angers', 'Maine-et-Loire', 'pHor'),
+    P('hor', 'rare',  'Laurent Marcangeli',  'Président du groupe Horizons & Indépendants depuis le 31 mars 2026', 'Corse-du-Sud', 'anGroups'),
+    P('hor', 'rare',  'Gilles Boyer',        'Délégué général d\'Horizons, député européen', 'France', 'pHor'),
+    P('hor', 'rare',  'Christian Estrosi',   'Président du Conseil national d\'Horizons', 'Alpes-Maritimes', 'pHor'),
+    P('hor', 'peu',   'Paul Christophe',     'Député', 'Nord', 'anGroups'),
+    P('hor', 'peu',   'Frédéric Valletoux',  'Président de la commission des Affaires sociales de l\'Assemblée nationale', 'Seine-et-Marne', WP('Frédéric_Valletoux')),
 
     /* Parti communiste français */
-    P('pcf', 'ultra', 'Fabien Roussel',  'Secrétaire national du PCF', 'National', 'psCand', 'source', { candidate: 'Candidature validée par les militants le 6 septembre 2026' }),
-    P('pcf', 'rare',  'Stéphane Peu',    'Député', 'Seine-Saint-Denis', 'mandat24', 'a-revoir'),
-    P('pcf', 'peu',   'Elsa Faucillon',  'Députée', 'Hauts-de-Seine', 'mandat24', 'a-revoir'),
-    P('pcf', 'peu',   'Ian Brossat',     'Sénateur', 'Paris', 'mandat24', 'a-revoir'),
+    P('pcf', 'ultra', 'Fabien Roussel',       'Secrétaire national du PCF', 'National', 'psCand', 'source', { candidate: 'Candidature validée par les militants le 6 septembre 2026' }),
+    P('pcf', 'ultra', 'Ian Brossat',          'Sénateur, porte-parole du PCF', 'Paris', WP('Ian_Brossat')),
+    P('pcf', 'rare',  'Stéphane Peu',         'Président du groupe GDR à l\'Assemblée nationale', 'Seine-Saint-Denis', WP('Stéphane_Peu')),
+    P('pcf', 'rare',  'Cécile Cukierman',     'Présidente du groupe communiste au Sénat, porte-parole du PCF', 'Loire', WP('Cécile_Cukierman')),
+    P('pcf', 'rare',  'Léon Deffontaines',    'Porte-parole du PCF', 'National', 'pPcf'),
+    P('pcf', 'peu',   'Elsa Faucillon',       'Députée', 'Hauts-de-Seine', WP('Elsa_Faucillon')),
+    P('pcf', 'peu',   'Cathy Apourceau-Poly', 'Sénatrice, porte-parole du PCF', 'Pas-de-Calais', WP('Cathy_Apourceau-Poly')),
 
-    /* Parti socialiste */
-    P('ps', 'ultra',   'Olivier Faure',    'Premier secrétaire du Parti socialiste', 'National', 'mandat24', 'a-revoir'),
-    P('ps', 'rare',    'Boris Vallaud',    'Président du groupe socialiste à l\'Assemblée nationale', 'Landes', 'mandat24', 'a-revoir'),
-    P('ps', 'peu',     'Jérôme Guedj',     'Député', 'Essonne', 'psCand'),
-    P('ps', 'peu',     'Carole Delga',     'Présidente de région', 'Occitanie', 'mandat24', 'a-revoir'),
-    P('ps', 'commune', 'Emmanuel Grégoire', 'Maire', 'Paris', 'ap'),
-    P('ps', 'commune', 'Johanna Rolland',   'Maire', 'Nantes', 'ap'),
+    /* Parti socialiste (pas de candidat propre : le PS a participé à la primaire remportée par Raphaël Glucksmann) */
+    P('ps', 'ultra', 'Olivier Faure',     'Premier secrétaire du Parti socialiste, député', 'Seine-et-Marne', WP('Olivier_Faure_(homme_politique)')),
+    P('ps', 'ultra', 'Johanna Rolland',   'Première secrétaire déléguée du PS, maire de Nantes', 'Loire-Atlantique', 'pPs'),
+    P('ps', 'rare',  'Boris Vallaud',     'Président du groupe socialiste à l\'Assemblée nationale', 'Landes', WP('Boris_Vallaud')),
+    P('ps', 'rare',  'Carole Delga',      'Présidente de la région Occitanie', 'Occitanie', WP('Carole_Delga')),
+    P('ps', 'rare',  'Pierre Jouvet',     'Secrétaire général du Parti socialiste', 'National', 'pPs'),
+    P('ps', 'peu',   'Jérôme Guedj',      'Député', 'Essonne', 'psCand'),
+    P('ps', 'peu',   'Arthur Delaporte',  'Député, porte-parole du PS', 'Calvados', 'pPs'),
 
     /* Place publique */
-    P('pp', 'ultra', 'Raphaël Glucksmann', 'Député européen, cofondateur de Place publique', 'National', 'lcp', 'source', { candidate: 'Vainqueur de la primaire du camp social-démocrate (octobre 2026)' }),
-    P('pp', 'rare',  'Aurore Lalucq',      'Députée européenne', 'France', 'mandat24', 'a-revoir'),
+    P('pp', 'ultra', 'Raphaël Glucksmann', 'Député européen, coprésident de Place publique', 'National', 'lcp', 'source', { candidate: 'Vainqueur de la primaire du camp social-démocrate (octobre 2026)' }),
+    P('pp', 'ultra', 'Aurore Lalucq',      'Coprésidente de Place publique, députée européenne', 'France', WP('Aurore_Lalucq')),
+    P('pp', 'rare',  'Aurélien Rousseau',  'Député, membre de la commission politique de Place publique', 'Yvelines', 'pPp'),
 
     /* Rassemblement national */
-    P('rn', 'ultra',   'Marine Le Pen',          'Députée', 'Pas-de-Calais', 'psCand', 'source', { candidate: 'Candidate déclarée le 7 juillet 2026' }),
-    P('rn', 'rare',    'Jordan Bardella',        'Président du Rassemblement national, député européen', 'National', 'mandat24', 'a-revoir'),
-    P('rn', 'peu',     'Sébastien Chenu',        'Président du groupe RN à l\'Assemblée nationale depuis le 27 octobre 2026', 'Nord', 'anGroups'),
-    P('rn', 'peu',     'Jean-Philippe Tanguy',   'Député', 'Somme', 'anConf'),
-    P('rn', 'commune', 'Louis Aliot',            'Maire', 'Perpignan', 'rn1'),
-    P('rn', 'commune', 'Steeve Briois',          'Maire', 'Hénin-Beaumont', 'rn1'),
+    P('rn', 'ultra', 'Marine Le Pen',        'Députée', 'Pas-de-Calais', 'psCand', 'source', { candidate: 'Candidate déclarée le 7 juillet 2026' }),
+    P('rn', 'ultra', 'Jordan Bardella',      'Président du Rassemblement national, député européen', 'National', WP('Jordan_Bardella')),
+    P('rn', 'rare',  'Louis Aliot',          'Premier vice-président du RN, maire de Perpignan', 'Pyrénées-Orientales', 'pRn'),
+    P('rn', 'rare',  'Sébastien Chenu',      'Président du groupe RN à l\'Assemblée nationale depuis le 27 octobre 2026', 'Nord', 'anGroups'),
+    P('rn', 'rare',  'Edwige Diaz',          'Sénatrice, vice-présidente du RN', 'Gironde', WP('Edwige_Diaz')),
+    P('rn', 'peu',   'Jean-Philippe Tanguy', 'Député', 'Somme', 'anConf'),
+    P('rn', 'peu',   'Hélène Laporte',       'Vice-présidente de l\'Assemblée nationale et du RN', 'Lot-et-Garonne', WP('Hélène_Laporte')),
+    P('rn', 'commune', 'Steeve Briois',      'Maire', 'Hénin-Beaumont', 'rn1'),
 
     /* Reconquête */
-    P('rec', 'ultra', 'Éric Zemmour', 'Président de Reconquête', 'National', 'psCand', 'source', { candidate: 'Candidat déclaré' }),
-    P('rec', 'rare',  'Sarah Knafo',  'Députée européenne', 'France', 'psCand'),
+    P('rec', 'ultra', 'Éric Zemmour', 'Président de Reconquête', 'National', 'psCand', 'source', { candidate: 'Candidat déclaré le 10 novembre 2026' }),
+    P('rec', 'ultra', 'Sarah Knafo',  'Secrétaire générale de Reconquête, députée européenne', 'France', 'pRec'),
 
     /* Renaissance */
-    P('ren', 'ultra',   'Gabriel Attal',      'Secrétaire général de Renaissance', 'National', 'psCand', 'source', { candidate: 'Candidature officialisée le 22 mai 2026' }),
-    P('ren', 'rare',    'Yaël Braun-Pivet',   'Présidente de l\'Assemblée nationale', 'Yvelines', 'mandat24', 'a-revoir'),
-    P('ren', 'peu',     'Valérie Hayer',      'Députée européenne', 'France', 'mandat24', 'a-revoir'),
-    P('ren', 'peu',     'Céline Calvez',      'Députée', 'Hauts-de-Seine', 'anConf'),
-    P('ren', 'commune', 'Thomas Cazenave',    'Maire', 'Bordeaux', 'ap'),
-    P('ren', 'commune', 'Antoine Armand',     'Maire', 'Annecy', 'mi')
+    P('ren', 'ultra', 'Gabriel Attal',            'Secrétaire général de Renaissance', 'National', 'psCand', 'source', { candidate: 'Candidature officialisée le 22 mai 2026' }),
+    P('ren', 'ultra', 'Yaël Braun-Pivet',         'Présidente de l\'Assemblée nationale', 'Yvelines', WP('Yaël_Braun-Pivet')),
+    P('ren', 'rare',  'Valérie Hayer',            'Présidente du groupe Renew Europe au Parlement européen', 'France', WP('Valérie_Hayer')),
+    P('ren', 'rare',  'Élisabeth Borne',          'Députée, ancienne Première ministre', 'Calvados', WP('Élisabeth_Borne')),
+    P('ren', 'rare',  'Pieyre-Alexandre Anglade', 'Député, secrétaire général délégué de Renaissance', 'Français de l\'étranger', 'pRen'),
+    P('ren', 'peu',   'Céline Calvez',            'Députée', 'Hauts-de-Seine', 'anConf'),
+    P('ren', 'peu',   'Guillaume Kasbarian',      'Député', 'Eure-et-Loir', WP('Guillaume_Kasbarian'))
   ];
 
   /* Biographies : lieu de naissance, formation et mandats antérieurs uniquement (pas d'affaires judiciaires ni d'opinions).
      Source : Wikipédia en français, lue le 30/11/2026 (certaines pages ne couvrent pas encore 2026). */
-  const W = t => 'https://fr.wikipedia.org/wiki/' + t;
   const BIOS = {
     'marine-tondelier':   { born: 'Bois-Bernard (Pas-de-Calais)', items: ['Diplômée de Sciences Po Lille ; déléguée générale d\'Atmo France de 2017 à 2022.', 'Conseillère municipale d\'Hénin-Beaumont depuis 2014, conseillère régionale des Hauts-de-France depuis 2021 ; secrétaire nationale depuis décembre 2022.'], src: W('Marine_Tondelier') },
     'cyrielle-chatelain': { born: 'Montbéliard (Doubs)', items: ['Licences de philosophie et de science politique ; collaboratrice parlementaire, puis conseillère dans les cabinets des métropoles de Grenoble et de Lyon.', 'Députée de la 2e circonscription de l\'Isère depuis 2022, présidente du groupe Écologiste et social.'], src: W('Cyrielle_Chatelain') },
@@ -239,24 +271,59 @@ window.SCRUTIN = (() => {
      Sans entrée, la carte garde son monogramme. */
   const PHOTOS = window.SCRUTIN_PHOTOS || {};
 
-  /* Numérotation et identifiants ; chaque parti reçoit exactement les 6 emplacements de SLOTS */
-  const SLOT_ORDER = { ultra: 0, rare: 1, peu: 2, commune: 4 };
+  /* ───────── Construction des cartes ───────── */
   const slug = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  PARTIES.forEach((p, pi) => {
-    const mine = CARDS.filter(c => c.party === p.id);
-    const used = { ultra: 0, rare: 0, peu: 0, commune: 0 };
-    p.slots = SLOTS.map(() => null);
-    mine.forEach(c => {
-      const idx = SLOT_ORDER[c.rarity] + used[c.rarity]++;
-      c.id = slug(c.name);
-      c.photo = PHOTOS[c.id] || null;
-      c.bio = BIOS[c.id] || null;
-      c.program = PROGRAMMES[c.id] || null;
-      c.no = pi * SLOTS.length + idx + 1;
-      p.slots[idx] = c.id;
-    });
-    p.missing = p.slots.map((id, i) => id ? null : SLOTS[i]).filter(Boolean);
+  const srcOf = s => typeof s === 'string' ? SRC[s] : s;
+  const CARDS = [];
+  const add = c => {
+    c.photo = PHOTOS[c.person] || null;
+    c.bio = BIOS[c.person] || null;
+    c.program = PROGRAMMES[c.person] || null;
+    c.source = srcOf(c.src);
+    CARDS.push(c);
+  };
+  const figureNames = new Set(FIGURES.map(f => f.name));
+  FIGURES.forEach(f => {
+    const person = slug(f.name);
+    add(Object.assign({}, f, { id: person, person, kind: f.rarity === 'commune' ? 'mayor' : 'figure' }));
+    if (f.candidate) add(Object.assign({}, f, { id: person + '-legende', person, rarity: 'legend', kind: 'legend', quote: QUOTES[person] || null }));
+  });
+  /* Maires : un maire déjà présent comme personnalité n'a pas de seconde carte */
+  (window.SCRUTIN_MAYORS || []).forEach(m => {
+    if (figureNames.has(m.name)) return;
+    const person = slug(m.name);
+    if (CARDS.some(c => c.id === person)) return;
+    add({ id: person, person, kind: 'mayor', party: m.party, rarity: m.pop >= BIG_CITY ? 'peu' : 'commune', name: m.name,
+      role: m.pop >= BIG_CITY ? 'Maire d\'une des plus grandes villes' : 'Maire', place: m.city, dept: m.dept, pop: m.pop,
+      label: m.party === 'div' ? m.labelName : null, src: m.src, checked: 'source' });
   });
 
-  return { CHECKED_ON, RARITIES, RARITY_ORDER, SLOTS, SRC, PARTIES, CARDS };
+  /* Collections : par parti, dans l'ordre légendaire → ultra → rare → peu → maires (par taille de ville) ;
+     les emplacements de personnalités sans personne vérifiée restent vides (« À compléter »). */
+  const R = r => RARITIES[r].rank;
+  PARTIES.forEach(p => {
+    const mine = CARDS.filter(c => c.party === p.id);
+    const legends = mine.filter(c => c.kind === 'legend');
+    const firstFig = mine.find(x => x.kind === 'figure');
+    const leads = mine.filter(c => c.kind === 'figure' && (c.candidate || (!legends.length && c === firstFig)));
+    const figs = mine.filter(c => c.kind === 'figure' && !leads.includes(c));
+    const mayors = mine.filter(c => c.kind === 'mayor').sort((a, b) => R(b.rarity) - R(a.rarity) || (b.pop || 0) - (a.pop || 0));
+    const slots = [...legends, ...leads].map(c => c.id);
+    if (!p.misc) {
+      const used = figs.slice();
+      FIGURE_SLOTS.forEach(r => {
+        const i = used.findIndex(c => c.rarity === r);
+        slots.push(i >= 0 ? used.splice(i, 1)[0].id : { empty: r });
+      });
+      used.forEach(c => slots.push(c.id));
+    }
+    mayors.forEach(c => slots.push(c.id));
+    p.slots = slots;
+    p.missing = slots.filter(s => typeof s === 'object').map(s => s.empty);
+    let n = 0;
+    slots.forEach(s => { n++; if (typeof s === 'string') CARDS.find(c => c.id === s).no = n; });
+    p.counts = { figures: slots.length - mayors.length, mayors: mayors.length };
+  });
+
+  return { CHECKED_ON, RARITIES, RARITY_ORDER, SRC, PARTIES, CARDS, BIG_CITY };
 })();
