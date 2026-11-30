@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scrutin 2027</title>
+<meta name="description" content="Maquette d'un jeu de cartes à collectionner autour des élus français, avant la présidentielle 2027.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Inter+Tight:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="wordmark" href="#booster" aria-label="Scrutin, accueil">Scrutin<span>2027</span></a>
+  <span class="purse" id="purse"></span>
+</header>
+
+<main class="view" id="view"></main>
+
+<nav class="navbar" id="navbar" aria-label="Navigation"></nav>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Détail de la carte" hidden></div>
+<div class="drawer-wrap" id="drawer" hidden></div>
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Ouverture d'un booster" hidden></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
