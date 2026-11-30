@@ -106,6 +106,8 @@ h1, h2, h3 { font-family: var(--f-display); font-weight: 500; line-height: 1.08;
 .c-art { position: relative; min-height: 0; display: grid; place-items: center; margin: .7em .7em 0; border-radius: .5em; overflow: hidden;
   background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--pc) 28%, #fff) 0 30%, color-mix(in srgb, var(--pc) 14%, #fff) 31% 100%); }
 .c-art::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--pc) 10%, transparent) 0 1px, transparent 1px 8px); }
+.c-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.c-art.has-photo::before { display: none; }
 .c-mono { position: relative; width: 3.6em; height: 3.6em; border-radius: 50%; display: grid; place-items: center; background: var(--pc); color: var(--pi); font: 600 1.55em/1 var(--f-display); letter-spacing: .02em; box-shadow: 0 0 0 .25em #fff, 0 0 0 .32em color-mix(in srgb, var(--pc) 40%, #fff); }
 .c-cap { display: grid; gap: .2em; padding: .75em .9em .9em; }
 .c-name { font: 600 1.12em/1.1 var(--f-display); }
@@ -253,3 +255,15 @@ button.card:hover { transform: translateY(-3px); }
 .toast.out { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Parcours et programme */
+.bio, .prog { width: 100%; text-align: left; background: var(--carte); border-radius: 14px; box-shadow: 0 0 0 1px var(--ligne); padding: 16px 18px; display: grid; gap: 10px; }
+.bio h3, .prog h3 { font-size: 1.15rem; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.prog h3 small { font: 600 .62rem/1 var(--f-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--encre-3); }
+.prog { box-shadow: 0 0 0 1px var(--ligne), inset 4px 0 0 var(--pc); }
+.prog ol { margin: 0; padding: 0 0 0 1.2em; display: grid; gap: 12px; }
+.prog li p { margin: 0 0 3px; }
+.bio ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; color: var(--encre-2); }
+.born { color: var(--encre-2); font-size: .92rem; }
+.bio a, .prog a { display: inline-flex; align-items: center; gap: .35em; font-size: .78rem; color: var(--bleu); text-decoration: none; overflow-wrap: anywhere; }
+.bio a:hover, .prog a:hover { text-decoration: underline; }

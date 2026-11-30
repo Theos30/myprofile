@@ -64,14 +64,14 @@
   }
 
   /* ───────── Cartes ───────── */
-  const initials = name => { const w = name.split(' '); return (w[0][0] + w[w.length - 1][0]).toUpperCase(); };
+  const initials = name => { const w = name.split(' '); return (w[0][0] + (w[1] || w[0])[0]).toUpperCase(); };
   const rarMark = r => `<span class="rmark r-${r}" aria-hidden="true">${RARITIES[r].mark}</span>`;
   function cardHTML(c, o = {}) {
     const p = partyById.get(c.party), R = RARITIES[c.rarity], tag = o.tag || 'button';
     return `<${tag} class="card r-${c.rarity} ${o.compact ? 'compact' : ''} ${o.cls || ''}" data-id="${c.id}" ${tag === 'button' ? 'type="button"' : ''}
         style="--pc:${p.color};--pi:${p.ink}" aria-label="${esc(c.name)}, ${esc(p.short)}, ${R.label}">
       <span class="c-band"><span>${esc(p.short)}</span>${rarMark(c.rarity)}</span>
-      <span class="c-art"><span class="c-mono">${esc(initials(c.name))}</span></span>
+      <span class="c-art ${c.photo ? 'has-photo' : ''}"><span class="c-mono">${esc(initials(c.name))}</span>${c.photo ? `<img src="${esc(c.photo.file)}" alt="Portrait de ${esc(c.name)}" loading="lazy" decoding="async" style="object-position:${esc(c.photo.focus || '50% 25%')}" onerror="this.remove()">` : ''}</span>
       <span class="c-cap"><span class="c-name">${esc(c.name)}</span><span class="c-role">${esc(c.role)}</span><span class="c-place">${esc(c.place)}</span></span>
       ${c.candidate ? '<span class="c-badge">2027</span>' : ''}
       <span class="c-foil"></span>
@@ -162,12 +162,13 @@
     return `<section class="infos">
       <h1 class="page-title">Règles du jeu</h1>
       <div class="block"><h2>Neutralité</h2>
-        <p>Chaque parti a la même collection : une ultra rare, une rare, deux peu communes, deux communes. Les partis sont présentés par ordre alphabétique. Les cartes n'indiquent que des faits : nom, fonction, territoire.</p>
-        <p>Pas de photo ni de logo : un monogramme et la couleur habituellement associée au parti.</p></div>
+        <p>Chaque parti a la même collection : une ultra rare, une rare, deux peu communes, deux communes. Les partis sont présentés par ordre alphabétique. Les cartes n'indiquent que des faits : nom, fonction, territoire. Les parcours se limitent à la formation et aux mandats. Chaque candidat a exactement trois mesures de programme, avec leur source ; une mesure relevée par un comparateur plutôt que dans un document du candidat est marquée « source secondaire ».</p>
+        <p>Pas de logo. Les photos viennent de Wikimedia Commons, sous licence libre et créditées ; sans photo libre, la carte affiche un monogramme.</p></div>
       <div class="block"><h2>Raretés</h2><ul class="dlist">${RARITY_ORDER.slice().reverse().map(r => `<li>${rarLine(r)}<span>${RARITIES[r].desc}</span></li>`).join('')}</ul></div>
       <div class="block"><h2>Sources</h2>
         <p>Vérifié le ${CHECKED_ON}. ${plural(toCheck, 'carte')} reposent sur un mandat antérieur à 2026 et sont marquées « à reconfirmer ».</p>
         <ul class="src">${used.map(k => `<li><a href="${SRC[k].url}" target="_blank" rel="noopener">${esc(SRC[k].label)}${icon('external')}</a></li>`).join('')}</ul></div>
+      ${CARDS.some(c => c.photo) ? `<div class="block"><h2>Crédits photo</h2><ul class="src">${CARDS.filter(c => c.photo).map(c => `<li><a href="${esc(c.photo.url)}" target="_blank" rel="noopener">${esc(c.name)} : ${esc(c.photo.author)}, ${esc(c.photo.license)}${icon('external')}</a></li>`).join('')}</ul></div>` : ''}
       <div class="block demo"><h2>Démo</h2><div class="row">
         <button class="btn btn-sm" type="button" data-demo="tokens">+ 10 jetons</button>
         <button class="btn btn-sm" type="button" data-demo="all">Tout obtenir</button>
@@ -192,6 +193,9 @@
           ${c.candidate ? `<div><dt>Présidentielle</dt><dd>${esc(c.candidate)}</dd></div>` : ''}
           <div><dt>Exemplaires</dt><dd>${count(id)}</dd></div>
         </dl>
+        ${c.program ? `<section class="prog"><h3>Programme 2027 <small>${c.program.length} mesures</small></h3><ol>${c.program.map(m => `<li><p>${esc(m.text)}</p><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.label)}${m.primary ? '' : ' · source secondaire'}${icon('external')}</a></li>`).join('')}</ol></section>` : ''}
+        <section class="bio"><h3>Parcours</h3>${c.bio ? `<p class="born">Naissance : ${esc(c.bio.born)}</p><ul>${c.bio.items.map(t => `<li>${esc(t)}</li>`).join('')}</ul><a href="${esc(c.bio.src)}" target="_blank" rel="noopener">Wikipédia, lu le ${CHECKED_ON}${icon('external')}</a>` : '<p class="born">Biographie à compléter : aucune source vérifiée trouvée.</p>'}</section>
+        ${c.photo ? `<p class="srcline">Photo : <a href="${esc(c.photo.url)}" target="_blank" rel="noopener">${esc(c.photo.author)}, ${esc(c.photo.license)}, via Wikimedia Commons</a></p>` : ''}
         <p class="srcline ${c.checked}">${c.checked === 'source'
           ? `Source : ${s.url ? `<a href="${s.url}" target="_blank" rel="noopener">${esc(s.label)}</a>` : esc(s.label)} · vérifié le ${CHECKED_ON}`
           : 'Mandat antérieur à 2026, à reconfirmer avant publication.'}</p>
