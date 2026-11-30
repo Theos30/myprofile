@@ -237,7 +237,7 @@ window.SCRUTIN = (() => {
      'fabien-roussel': { file: 'img/fabien-roussel.jpg', author: 'Nom de l\'auteur', license: 'CC BY-SA 4.0',
                          url: 'https://commons.wikimedia.org/wiki/File:…', focus: '50% 25%' }
      Sans entrée, la carte garde son monogramme. */
-  const PHOTOS = {};
+  const PHOTOS = window.SCRUTIN_PHOTOS || {};
 
   /* Numérotation et identifiants ; chaque parti reçoit exactement les 6 emplacements de SLOTS */
   const SLOT_ORDER = { ultra: 0, rare: 1, peu: 2, commune: 4 };
