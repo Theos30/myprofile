@@ -62,6 +62,7 @@
   /* ───────── Cartes ───────── */
   const initials = name => { const w = name.split(' '); return (w[0][0] + (w[1] || w[0])[0]).toUpperCase(); };
   const gems = r => `<span class="gems r-${r}" aria-hidden="true">${r === 'legend' ? icon('star') : r === 'ultra' ? icon('bolt') : '<i></i>'.repeat(RARITIES[r].rank)}</span>`;
+  const BASE_OF = c => c.atk - c.why.scope;
   const roleOf = c => c.kind === 'mayor' ? (c.rarity === 'peu' ? 'Maire' : c.role) : c.role;
   function cardHTML(c, o = {}) {
     const p = partyById.get(c.party), R = RARITIES[c.rarity], tag = o.tag || 'button';
@@ -73,6 +74,7 @@
       </span>
       <span class="c-top"><span class="c-party">${esc(c.label || p.short)}</span>${gems(c.rarity)}</span>
       <span class="c-cap">${c.rarity === 'legend' ? '<span class="c-kicker">Présidentielle 2027</span>' : ''}<span class="c-name">${esc(c.name)}</span><span class="c-role">${esc(c.rarity === 'legend' ? 'Candidat·e à l\'Élysée' : roleOf(c))}</span><span class="c-place">${esc(c.rarity === 'legend' ? p.name : c.place)}</span></span>
+      <span class="c-stats"><span><small>ATQ</small>${c.atk}</span><span><small>DEF</small>${c.def}</span></span>
       ${c.candidate && c.rarity !== 'legend' ? '<span class="c-badge">Candidat·e 2027</span>' : ''}
       ${c.rarity === 'legend' ? '<span class="c-tri"><i></i><i></i><i></i></span>' : ''}
       <span class="c-foil"></span>
@@ -173,9 +175,12 @@
       <header class="page-head"><h1>Règles et sources</h1><p>Vérifié le ${CHECKED_ON} · ${CARDS.length} cartes</p></header>
       <div class="block"><h2>Neutralité</h2>
         <p>Chaque parti a les mêmes emplacements : son candidat en ultra rare et en légendaire, puis une ultra rare, trois rares et deux peu communes pour les personnalités de son camp. Un emplacement sans personne vérifiée reste « À compléter ». Les partis sont présentés par ordre alphabétique.</p>
-        <p>Les maires des villes de plus de 30 000 habitants et des chefs-lieux sont rangés selon le parti ou la nuance indiqués par la source ; ceux des autres étiquettes sont dans « Divers ». Leur nombre par parti reflète les résultats de mars 2026.</p>
-        <p>Les cartes n'indiquent que des faits : nom, fonction, territoire. La seule citation est la déclaration de candidature de chaque candidat, mot pour mot et sourcée. Les parcours se limitent à la formation et aux mandats. Chaque candidat a trois mesures de programme sourcées.</p>
+        <p>Les maires des villes de plus de 20 000 habitants et des chefs-lieux sont rangés selon le parti ou la nuance indiqués par la source ; ceux des autres étiquettes sont dans « Divers ». Leur nombre par parti reflète les résultats de mars 2026.</p>
+        <p>Les cartes n'indiquent que des faits : nom, fonction, territoire. La seule citation est la déclaration de candidature de chaque candidat, mot pour mot et sourcée. Les parcours se limitent à la formation et aux mandats. Chaque candidat a trois mesures de programme sourcées, jouées comme actions.</p>
         <p>Pas de logo : les drapeaux de parti sont une simple couleur et un sigle. Les photos viennent de Wikimedia Commons, sous licence libre et créditées ; sinon, la carte affiche des initiales.</p></div>
+      <div class="block"><h2>Points d'attaque et de défense</h2>
+        <p>Même formule pour tout le monde, à partir de faits publics. Attaque : base de la rareté (commune 40, peu commune 55, rare 68, ultra rare 80, légendaire 88), plus la portée du territoire (jusqu'à +10 selon la population pour un maire ; +10 pour une fonction nationale ou un candidat, +6 sinon). Défense : même base, plus 1 point par tranche de 4 ans depuis le premier mandat connu dans Wikidata (+10 au plus) ; sans cette donnée, +5 pour un maire réélu en 2026.</p>
+        <p>Les actions sont des faits sourcés : les mesures du programme pour les candidats, la fonction pour les personnalités, l'élection de mars 2026 pour les maires. Toutes les actions d'une carte valent son attaque. Ces points ne jugent ni les idées ni le bilan.</p></div>
       <div class="block"><h2>Raretés</h2><ul class="dlist">${RARITY_ORDER.slice().reverse().map(r => `<li>${rarLine(r)}<span>${RARITIES[r].desc}</span></li>`).join('')}</ul></div>
       <div class="block"><h2>Citations des légendaires</h2><ul class="src">${quotes.map(c => `<li><a href="${esc(c.quote.url)}" target="_blank" rel="noopener">${esc(c.name)} : ${esc(c.quote.label)}${icon('external')}</a></li>`).join('')}</ul></div>
       <div class="block"><h2>Sources des personnalités</h2><ul class="src">${figSrc.map(li).join('')}</ul></div>
@@ -199,13 +204,17 @@
         ${cardHTML(c, { tag: 'div', cls: 'hero-card' })}
         <div class="d-head">${rarLine(c.rarity)}<h2>${esc(c.name)}</h2><p>${esc(c.kind === 'mayor' ? 'Maire de ' + c.place : c.role + ' · ' + c.place)}</p></div>
         ${c.quote ? `<figure class="quote"><blockquote>« ${esc(c.quote.text)} »</blockquote><figcaption><a href="${esc(c.quote.url)}" target="_blank" rel="noopener">${esc(c.quote.label)}${icon('external')}</a></figcaption></figure>` : ''}
+        <dl class="stats">
+          <div class="stat"><dt>ATTAQUE</dt><b>${c.atk}</b><span class="bar"><i style="width:${c.atk}%"></i></span><small>${RARITIES[c.rarity].label} (${BASE_OF(c)}) + ${c.kind === 'mayor' ? `taille de la commune (+${c.why.scope})` : `portée ${c.why.scope === 10 ? 'nationale' : 'locale ou régionale'} (+${c.why.scope})`}</small></div>
+          <div class="stat"><dt>DÉFENSE</dt><b>${c.def}</b><span class="bar"><i style="width:${c.def}%"></i></span><small>${RARITIES[c.rarity].label} (${BASE_OF(c)}) + ${c.why.first ? `ancienneté, premier mandat en ${c.why.first} (+${c.why.anchor})` : c.reelu ? 'réélection en 2026 (+5)' : 'premier mandat (+0)'}</small></div>
+        </dl>
+        <section class="panel moves"><h3>Actions<small>${plural(c.moves.length, 'action')}</small></h3><ol>${c.moves.map(m => `<li><p>${esc(m.name)}</p><em>${esc(m.kind)}${m.src ? ` · <a href="${esc(m.src.url)}" target="_blank" rel="noopener">${esc(m.src.label)}${m.src.primary ? '' : ' · source secondaire'}</a>` : ''}</em><b>${c.atk}</b></li>`).join('')}</ol></section>
         <dl class="facts">
           <div><dt>${c.party === 'div' ? 'Étiquette' : 'Parti'}</dt><dd>${esc(c.party === 'div' ? c.label : p.name)}</dd></div>
           ${c.kind === 'mayor' ? `<div><dt>Commune</dt><dd>${esc(c.place)}${c.dept && c.dept !== c.place ? ` (${esc(c.dept)})` : ''}</dd></div>${c.pop ? `<div><dt>Population</dt><dd>${c.pop.toLocaleString('fr-FR')} hab.</dd></div>` : ''}` : ''}
           ${c.candidate ? `<div><dt>Présidentielle</dt><dd>${esc(c.candidate)}</dd></div>` : ''}
           <div><dt>Exemplaires</dt><dd>${count(id)}</dd></div>
         </dl>
-        ${c.program ? `<section class="panel prog"><h3>Programme 2027<small>${c.program.length} mesures</small></h3><ol>${c.program.map(m => `<li><p>${esc(m.text)}</p><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.label)}${m.primary ? '' : ' · source secondaire'}${icon('external')}</a></li>`).join('')}</ol></section>` : ''}
         ${c.kind === 'mayor' && !c.bio ? '' : `<section class="panel bio"><h3>Parcours</h3>${c.bio ? `<p class="born">Naissance : ${esc(c.bio.born)}</p><ul>${c.bio.items.map(t => `<li>${esc(t)}</li>`).join('')}</ul><a href="${esc(c.bio.src)}" target="_blank" rel="noopener">Wikipédia, lu le ${CHECKED_ON}${icon('external')}</a>` : '<p class="born">Biographie à compléter : aucune source vérifiée trouvée.</p>'}</section>`}
         ${c.photo ? `<p class="srcline">Photo : <a href="${esc(c.photo.url)}" target="_blank" rel="noopener">${esc(c.photo.author)}, ${esc(c.photo.license)}, via Wikimedia Commons</a></p>` : ''}
         <p class="srcline">${c.kind === 'mayor' ? 'Élection' : 'Fonction'} : ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>` : esc(s.label || '')} · vérifié le ${CHECKED_ON}</p>

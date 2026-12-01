@@ -17,7 +17,7 @@ window.SCRUTIN = (() => {
 
   const RARITY_ORDER = ['commune', 'peu', 'rare', 'ultra', 'legend'];
   const RARITIES = {
-    commune: { label: 'Commune',     rank: 1, weight: 61.5, odds: '61,5 %', desc: 'Maires élus en mars 2026 (villes de plus de 30 000 habitants et chefs-lieux).' },
+    commune: { label: 'Commune',     rank: 1, weight: 61.5, odds: '61,5 %', desc: 'Maires élus en mars 2026 (villes de plus de 20 000 habitants et chefs-lieux).' },
     peu:     { label: 'Peu commune', rank: 2, weight: 26.5, odds: '26,5 %', desc: 'Parlementaires, cadres de parti et maires des plus grandes villes (plus de 150 000 habitants).' },
     rare:    { label: 'Rare',        rank: 3, weight: 9,    odds: '9 %',    desc: 'Figures nationales autour des candidats.' },
     ultra:   { label: 'Ultra rare',  rank: 4, weight: 2.5,  odds: '2,5 %',  desc: 'Les candidats et chefs de file, et la première figure de leur camp.' },
@@ -135,6 +135,11 @@ window.SCRUTIN = (() => {
     P('pp', 'ultra', 'Raphaël Glucksmann', 'Député européen, coprésident de Place publique', 'National', 'lcp', 'source', { candidate: 'Vainqueur de la primaire du camp social-démocrate (octobre 2026)' }),
     P('pp', 'ultra', 'Aurore Lalucq',      'Coprésidente de Place publique, députée européenne', 'France', WP('Aurore_Lalucq')),
     P('pp', 'rare',  'Aurélien Rousseau',  'Député, membre de la commission politique de Place publique', 'Yvelines', 'pPp'),
+    P('pp', 'rare',  'Sacha Houlié',       'Député, membre de Place publique depuis juin 2025', 'Vienne', 'pPp'),
+    P('pp', 'rare',  'Aurélie Filippetti', 'Ancienne ministre de la Culture, membre de Place publique depuis octobre 2025', 'National', 'pPp'),
+    P('pp', 'peu',   'Bernard Jomier',     'Sénateur, membre de Place publique depuis juillet 2024', 'Paris', 'pPp'),
+    P('pp', 'peu',   'Thomas Pellerin-Carlin', 'Député européen élu sur la liste PS-Place publique', 'France', 'pPp'),
+    P('pp', 'peu',   'Grégory Blanc',      'Sénateur, membre de Place publique depuis octobre 2025', 'Maine-et-Loire', 'pPp'),
 
     /* Rassemblement national */
     P('rn', 'ultra', 'Marine Le Pen',        'Députée', 'Pas-de-Calais', 'psCand', 'source', { candidate: 'Candidate déclarée le 7 juillet 2026' }),
@@ -295,7 +300,29 @@ window.SCRUTIN = (() => {
     if (CARDS.some(c => c.id === person)) return;
     add({ id: person, person, kind: 'mayor', party: m.party, rarity: m.pop >= BIG_CITY ? 'peu' : 'commune', name: m.name,
       role: m.pop >= BIG_CITY ? 'Maire d\'une des plus grandes villes' : 'Maire', place: m.city, dept: m.dept, pop: m.pop,
-      label: m.party === 'div' ? m.labelName : null, src: m.src, checked: 'source' });
+      label: m.party === 'div' ? m.labelName : null, reelu: m.reelu, src: m.src, checked: 'source' });
+  });
+
+  /* Points de jeu, calculés par la même formule pour tout le monde, à partir de faits publics :
+     ATQ (portée) = base de la rareté + taille du territoire (population de la commune pour un maire ; +10 pour une fonction nationale, +6 sinon) ;
+     DEF (ancrage) = base de la rareté + 1 point par tranche de 4 ans depuis le premier mandat connu (Wikidata, 10 au plus),
+     ou, sans cette donnée, +5 pour un maire réélu en 2026. Ces points ne jugent ni les idées ni le bilan de la personne. */
+  const BASE = { commune: 40, peu: 55, rare: 68, ultra: 80, legend: 88 };
+  const YEARS = window.SCRUTIN_YEARS || {};
+  const NOW = 2026;
+  CARDS.forEach(c => {
+    const scope = c.kind === 'mayor'
+      ? Math.max(0, Math.min(10, Math.round(10 * (Math.log10(c.pop || 20000) - 4.3) / 2)))
+      : (c.candidate || /^(National|France)$/.test(c.place) ? 10 : 6);
+    const first = YEARS[c.person];
+    const anchor = first ? Math.min(10, Math.floor((NOW - first) / 4)) : (c.reelu ? 5 : 0);
+    c.atk = Math.min(99, BASE[c.rarity] + scope);
+    c.def = Math.min(99, BASE[c.rarity] + anchor);
+    c.why = { scope, anchor, first: first || null };
+    /* Actions : ce que la carte « joue », toujours des faits sourcés */
+    c.moves = c.program ? c.program.map(m => ({ name: m.text, kind: 'Mesure du programme 2027', src: m })) :
+      c.kind === 'mayor' ? [{ name: (c.reelu ? 'Réélection' : 'Élection') + ' à la mairie de ' + c.place + ' (mars 2026)', kind: 'Mandat' }] :
+      [{ name: c.role, kind: 'Fonction' }];
   });
 
   /* Collections : par parti, dans l'ordre légendaire → ultra → rare → peu → maires (par taille de ville) ;
