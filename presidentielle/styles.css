@@ -442,3 +442,134 @@ body::before { background: radial-gradient(40% 50% at 30% 30%, rgba(111, 125, 25
 .pack-meta { color: rgba(20, 22, 30, .55); }
 .pack-tear { background: linear-gradient(180deg, rgba(20, 22, 30, .06), rgba(20, 22, 30, 0)); border-bottom-color: rgba(20, 22, 30, .25); }
 .pack-shine { background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .7) 48%, transparent 60%); background-size: 250% 100%; }
+
+/* ═══════════ Habillage présidentiel : ivoire, bleu nuit, or ═══════════ */
+:root {
+  --bg: #f6f3ec; --bg-2: #fffdf8; --bg-3: #efeadf;
+  --ink: #0e1a3a; --ink-2: #4a5270; --ink-3: #8a8fa3;
+  --navy: #0e1a3a; --accent: #0e1a3a; --link: #1d3fa8;
+  --gold: #c9a24a; --gold-1: #f8e7a8; --gold-2: #d9b35a; --gold-3: #a47a22; --gold-4: #6e4f12;
+  --gold-grad: linear-gradient(120deg, var(--gold-4) 0%, var(--gold-2) 18%, var(--gold-1) 32%, var(--gold-3) 50%, var(--gold-1) 68%, var(--gold-2) 82%, var(--gold-4) 100%);
+  --f-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+h1, h2, h3 { letter-spacing: -.005em; }
+body::before { background: radial-gradient(45% 50% at 20% 10%, rgba(201, 162, 74, .14), transparent 70%), radial-gradient(40% 45% at 85% 5%, rgba(14, 26, 58, .08), transparent 70%); }
+.topbar { background: linear-gradient(180deg, var(--bg) 45%, rgba(246, 243, 236, 0)); }
+.wordmark { font: 800 1.3rem/1 var(--f-display); letter-spacing: 0; }
+.wordmark i { background: var(--gold-grad); background-size: 300% 100%; animation: goldsweep 6s linear infinite; border-radius: 50%; width: 18px; height: 18px; box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--gold-3); }
+.wordmark span { color: var(--gold-3); font-style: italic; }
+.btn-main { background: var(--navy); color: #fff; box-shadow: 0 0 0 1px var(--gold-3), 0 14px 30px -14px rgba(14, 26, 58, .7); letter-spacing: .02em; }
+.btn-main:hover { background: #1a2a57; }
+.page-head h1, .party-head h1, .d-head h2, .st-title { font-weight: 800; }
+.page-head h1::after { content: ""; display: block; width: 56px; height: 3px; margin-top: 10px; border-radius: 3px; background: var(--gold-grad); }
+.navbar a[aria-current] { background: var(--navy); color: #fff; }
+.navbar a[aria-current] .ico { color: var(--gold-1); }
+.tile.done { box-shadow: inset 0 0 0 1.5px var(--gold-2); }
+.t-name { font-weight: 800; }
+@keyframes goldsweep { from { background-position: 0% 50%; } to { background-position: 300% 50%; } }
+
+/* Booster : bleu nuit, dorure */
+.pack-body { background: radial-gradient(120% 90% at 30% 0%, #23366f 0%, #0e1a3a 55%, #070d22 100%); box-shadow: inset 0 0 0 1px rgba(248, 231, 168, .5), inset 0 0 0 6px #0e1a3a, inset 0 0 0 7px rgba(248, 231, 168, .35), 0 30px 60px -24px rgba(14, 26, 58, .7); }
+.pack-body::before { background: conic-gradient(from var(--a, 0deg), transparent, rgba(248, 231, 168, .35), transparent 30%); opacity: 1; filter: blur(20px); }
+.pack-body::after { background: repeating-linear-gradient(115deg, rgba(248, 231, 168, .05) 0 1px, transparent 1px 8px); }
+.pack-kicker { color: var(--gold-1); letter-spacing: .32em; }
+.pack-year { font-family: var(--f-display); font-weight: 800; letter-spacing: 0; background: var(--gold-grad); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: goldsweep 7s linear infinite; }
+.pack-meta { color: rgba(248, 231, 168, .75); }
+.pack-tear { background: linear-gradient(180deg, rgba(248, 231, 168, .12), transparent); border-bottom-color: rgba(248, 231, 168, .45); }
+.pack-shine { background: linear-gradient(105deg, transparent 35%, rgba(255, 244, 200, .35) 48%, transparent 60%); background-size: 250% 100%; }
+
+/* ═══════════ Cartes : un cadre par rareté ═══════════ */
+.card { --fw: .42em; --frame: linear-gradient(160deg, #ece8de, #cfc8b8 60%, #e8e3d6); --plate: #5d6272; --plate-ink: #fff; background: #1a1f2e; }
+.card::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; padding: var(--fw); pointer-events: none; background: var(--frame);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: none; }
+.card::after { content: ""; position: absolute; inset: var(--fw); z-index: 1; border-radius: calc(var(--w) * .07 - var(--fw)); pointer-events: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), inset 0 0 0 2px rgba(255, 255, 255, .18); }
+.c-art { inset: var(--fw); border-radius: calc(var(--w) * .07 - var(--fw)); overflow: hidden; }
+.c-top { top: calc(var(--fw) + .55em); left: calc(var(--fw) + .55em); right: calc(var(--fw) + .55em); z-index: 3; }
+.c-cap { left: var(--fw); right: var(--fw); bottom: calc(var(--fw) + .9em); z-index: 3; padding: .8em .9em .5em; }
+.c-stats { z-index: 3; right: calc(var(--fw) + .6em); bottom: calc(var(--fw) + 1.5em); }
+.c-badge, .c-new, .c-count { z-index: 3; }
+.c-name { font: 800 1.28em/1.04 var(--f-display); letter-spacing: 0; }
+.c-mono { font-family: var(--f-display); font-weight: 800; letter-spacing: 0; }
+.c-foil { inset: var(--fw); z-index: 2; border-radius: calc(var(--w) * .07 - var(--fw)); }
+/* plaque de rareté, sur le cadre */
+.c-plate { position: absolute; left: 50%; bottom: calc(var(--fw) * .5); z-index: 4; translate: -50% 50%; padding: .32em .9em; border-radius: 99px; white-space: nowrap;
+  font: 800 .52em/1 var(--f-sans); letter-spacing: .22em; text-transform: uppercase; color: var(--plate-ink); background: var(--plate); box-shadow: 0 .15em .5em rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(255, 255, 255, .35); }
+.card { padding-bottom: 0; }
+/* commune : étain mat */
+.card.r-commune { box-shadow: 0 12px 26px -16px rgba(14, 26, 58, .55); }
+/* peu commune : bronze */
+.card.r-peu { --fw: .5em; --frame: linear-gradient(135deg, #6e4520 0%, #c88a4e 25%, #f0c08a 40%, #8a5628 60%, #d79c62 80%, #6e4520 100%); --plate: linear-gradient(135deg, #8a5628, #d79c62, #8a5628); box-shadow: 0 14px 30px -16px rgba(110, 69, 32, .6); }
+/* rare : argent poli, reflet qui passe */
+.card.r-rare { --fw: .55em; --frame: linear-gradient(120deg, #7d8696 0%, #e9edf3 20%, #ffffff 30%, #9aa3b2 45%, #f4f6fa 62%, #8b93a3 80%, #dfe3ea 100%); --plate: linear-gradient(120deg, #8b93a3, #f4f6fa, #8b93a3); --plate-ink: #1d2433;
+  box-shadow: 0 16px 34px -14px rgba(60, 80, 130, .55); }
+.card.r-rare::before { background-size: 250% 100%; animation: goldsweep 5s linear infinite; }
+.card.r-rare .c-foil { background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .4) 46%, transparent 60%); background-size: 260% 100%; mix-blend-mode: overlay; animation: sheen 3.5s ease-in-out infinite; }
+/* ultra rare : cadre holographique qui tourne, photo qui avance et recule */
+.card.r-ultra { --fw: .6em; --frame: conic-gradient(from var(--a, 0deg), #ff8ad8, #ffd76a, #8affc1, #7fd7ff, #b08aff, #ff8ad8); --plate: conic-gradient(from var(--a, 0deg), #b08aff, #ff8ad8, #ffd76a, #7fd7ff, #b08aff); --plate-ink: #10142a;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .6), 0 18px 44px -12px rgba(176, 138, 255, .65), 0 0 30px -6px rgba(255, 138, 216, .45); }
+.card.r-ultra::before { animation: spin 3.2s linear infinite; }
+.card.r-ultra .c-plate { animation: spin 3.2s linear infinite; }
+.card.r-ultra .c-art img, .card.r-ultra .c-mono { animation: breathe 4.2s ease-in-out infinite; transform-origin: 50% 35%; }
+@keyframes breathe { 0%, 100% { transform: scale(1) translateY(0); } 50% { transform: scale(1.13) translateY(2.5%); } }
+.card.r-ultra .c-foil { background: radial-gradient(circle at var(--mx, 30%) var(--my, 20%), rgba(255, 255, 255, .45), transparent 40%), var(--holo); opacity: .22; mix-blend-mode: color-dodge; animation: spin 6s linear infinite; }
+/* légendaire : or massif, dorure qui court, liseré tricolore */
+.card.r-legend { --fw: .72em; --frame: var(--gold-grad); --plate: var(--gold-grad); --plate-ink: #3b2a06;
+  box-shadow: 0 0 0 1px var(--gold-4), 0 0 0 3px rgba(248, 231, 168, .5), 0 20px 50px -10px rgba(201, 162, 74, .85), 0 0 46px -8px rgba(248, 231, 168, .9); }
+.card.r-legend::before { background-size: 300% 100%; animation: goldsweep 3.5s linear infinite; }
+.card.r-legend .c-plate { background-size: 300% 100%; animation: goldsweep 3.5s linear infinite; }
+.card.r-legend .c-art img, .card.r-legend .c-mono { animation: breathe 5s ease-in-out infinite; transform-origin: 50% 35%; }
+.card.r-legend .c-foil { background: radial-gradient(circle at var(--mx, 30%) var(--my, 20%), rgba(255, 240, 190, .55), transparent 42%), repeating-linear-gradient(120deg, transparent 0 14px, rgba(248, 231, 168, .22) 14px 16px); mix-blend-mode: overlay; opacity: .9; }
+.card.r-legend .c-tri { top: var(--fw); left: var(--fw); right: var(--fw); height: .32em; z-index: 2; }
+.card.r-legend .c-name { background: linear-gradient(180deg, #fff 30%, var(--gold-1)); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 1.4em; }
+.card.r-legend .c-kicker { color: var(--gold-1); }
+.card.r-legend .c-sparkle { position: absolute; inset: var(--fw); z-index: 2; pointer-events: none; border-radius: calc(var(--w) * .07 - var(--fw)); overflow: hidden; }
+.c-sparkle i { position: absolute; width: .5em; height: .5em; background: radial-gradient(circle, #fff 0 20%, rgba(255, 240, 190, .9) 30%, transparent 70%); border-radius: 50%; animation: twinkle 2.4s ease-in-out infinite; opacity: 0; }
+@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1.4); } }
+/* gemmes plus lisibles */
+.gems.r-peu i { background: #e0a46a; box-shadow: 0 0 .4em rgba(224, 164, 106, .8); }
+.gems.r-rare i { background: #eef2f8; box-shadow: 0 0 .5em #fff; }
+/* petites cartes : la plaque devient une pastille */
+.card.compact .c-plate { font-size: .42em; padding: .3em .7em; letter-spacing: .14em; }
+.card.compact { --fw: .36em; }
+.card.compact.r-ultra, .card.compact.r-legend { --fw: .45em; }
+/* cases non obtenues : la couleur de la rareté se voit déjà */
+.slot.r-peu { box-shadow: inset 0 0 0 2px #c88a4e; }
+.slot.r-rare { box-shadow: inset 0 0 0 2px #aab2c0; background: linear-gradient(160deg, #fff, #eef1f6); }
+.slot.r-ultra { box-shadow: inset 0 0 0 2px #b08aff; background: linear-gradient(160deg, #fff, #f6efff); }
+.slot.r-legend { box-shadow: inset 0 0 0 2.5px var(--gold-2); background: linear-gradient(160deg, #fffaf0, #f6ecd2); }
+.rar-line.r-peu { background: linear-gradient(90deg, rgba(200, 138, 78, .25), rgba(240, 192, 138, .25)); }
+.rar-line.r-rare { background: linear-gradient(90deg, rgba(150, 160, 180, .25), rgba(240, 244, 250, .6)); }
+.rar-line.r-legend { color: #3b2a06; background: var(--gold-grad); background-size: 300% 100%; animation: goldsweep 4s linear infinite; }
+
+/* Révélation légendaire : rayons d'or derrière la carte */
+.lg-rays { position: absolute; left: 50%; top: 50%; width: 180%; aspect-ratio: 1; translate: -50% -50%; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .6s;
+  background: repeating-conic-gradient(from var(--a, 0deg), rgba(248, 231, 168, .55) 0 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(circle, #000 10%, transparent 62%); mask: radial-gradient(circle, #000 10%, transparent 62%); animation: spin 18s linear infinite; }
+.lg-scene.p4 .lg-rays { opacity: 1; }
+.lg-dust { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.lg-dust i { position: absolute; bottom: -10px; width: 4px; height: 4px; border-radius: 50%; background: var(--gold-1); box-shadow: 0 0 8px var(--gold-2); opacity: 0; animation: rise-dust 4s linear infinite; }
+.lg-scene.p2 .lg-dust i { opacity: 1; }
+@keyframes rise-dust { from { transform: translateY(0); } to { transform: translateY(-110vh) translateX(20px); } }
+.lg-pole, .lg-pole::before { filter: drop-shadow(0 0 6px rgba(248, 231, 168, .6)); }
+.lg-place { color: var(--gold-1); }
+.lg-quote figcaption { color: var(--gold-1); }
+.lg-card .card-back { box-shadow: inset 0 0 0 3px var(--gold-2), 0 0 50px rgba(248, 231, 168, .55); }
+.card-back { background: radial-gradient(120% 90% at 30% 0%, #23366f 0%, #0e1a3a 60%, #070d22 100%); box-shadow: inset 0 0 0 2px rgba(248, 231, 168, .55), inset 0 0 0 7px #0e1a3a, inset 0 0 0 8px rgba(248, 231, 168, .3); }
+.card-back::before { background: conic-gradient(from var(--a, 0deg), transparent, rgba(248, 231, 168, .3), transparent 30%); opacity: 1; }
+.cb-mark { font-family: var(--f-display); background: var(--gold-grad); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: goldsweep 6s linear infinite; }
+.cb-name { color: var(--gold-1); }
+
+/* Lisibilité de la rareté en vignette : cadres plus épais + halo propre à chaque rareté */
+.card.compact { --fw: .34em; }
+.card.compact.r-peu { --fw: .42em; }
+.card.compact.r-rare { --fw: .48em; }
+.card.compact.r-ultra { --fw: .55em; }
+.card.compact.r-legend { --fw: .62em; }
+.card.r-commune { filter: saturate(.9); }
+.card.r-rare { box-shadow: 0 0 0 1px rgba(255, 255, 255, .9), 0 10px 26px -10px rgba(120, 132, 150, .75); }
+.card.r-ultra { box-shadow: 0 0 18px -2px rgba(176, 138, 255, .55), 0 0 30px -6px rgba(255, 138, 216, .45); }
+.card.r-legend { box-shadow: 0 0 0 1px rgba(255, 236, 170, .9), 0 0 22px -2px rgba(214, 170, 60, .75), 0 14px 34px -12px rgba(120, 84, 10, .7); }
+.card.compact .c-plate { font-size: .5em; padding: .28em .75em; letter-spacing: .1em; }
+/* Les anciens cadres (bord fin tricolore/holo) ne doivent plus primer sur les nouveaux */
+.card.r-commune::before, .card.r-peu::before, .card.r-rare::before, .card.r-ultra::before, .card.r-legend::before { background: var(--frame); padding: var(--fw); z-index: 1; }
+.card.r-rare::before { background-size: 250% 100%; }
+.card.r-legend::before { background-size: 300% 100%; }

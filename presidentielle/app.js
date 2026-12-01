@@ -64,6 +64,8 @@
   const gems = r => `<span class="gems r-${r}" aria-hidden="true">${r === 'legend' ? icon('star') : r === 'ultra' ? icon('bolt') : '<i></i>'.repeat(RARITIES[r].rank)}</span>`;
   const BASE_OF = c => c.atk - c.why.scope;
   const roleOf = c => c.kind === 'mayor' ? (c.rarity === 'peu' ? 'Maire' : c.role) : c.role;
+  const SPARK = [[12,18,0],[82,10,.7],[70,44,1.4],[20,60,2.1],[88,72,.4],[40,30,1.8],[55,84,2.6]].map(([x,y,d]) => `<i style="left:${x}%;top:${y}%;animation-delay:${d}s"></i>`).join('');
+  const DUST = Array.from({length: 26}, (_, k) => `<i style="left:${(k * 37) % 100}%;animation-delay:${((k * 0.61) % 4).toFixed(2)}s;animation-duration:${(4 + (k % 5) * 0.7).toFixed(1)}s"></i>`).join('');
   function cardHTML(c, o = {}) {
     const p = partyById.get(c.party), R = RARITIES[c.rarity], tag = o.tag || 'button';
     return `<${tag} class="card r-${c.rarity} ${o.compact ? 'compact' : ''} ${o.cls || ''}" data-id="${c.id}" ${tag === 'button' ? 'type="button"' : ''}
@@ -77,6 +79,8 @@
       <span class="c-stats"><span><small>ATQ</small>${c.atk}</span><span><small>DEF</small>${c.def}</span></span>
       ${c.candidate && c.rarity !== 'legend' ? '<span class="c-badge">Candidat·e 2027</span>' : ''}
       ${c.rarity === 'legend' ? '<span class="c-tri"><i></i><i></i><i></i></span>' : ''}
+      <span class="c-plate">${R.label}</span>
+      ${c.rarity === 'legend' ? `<span class="c-sparkle">${SPARK}</span>` : ''}
       <span class="c-foil"></span>
       ${o.isNew ? '<span class="c-new">Nouveau</span>' : ''}
       ${o.count > 1 ? `<span class="c-count">×${o.count}</span>` : ''}
@@ -393,6 +397,7 @@
       ${pips}
       <div class="lg-scene p0">
         <div class="lg-world">${elyseeSVG()}</div>
+        <div class="lg-rays"></div><div class="lg-dust">${DUST}</div>
         <div class="lg-tri">${waveFlag('<span class="tri"><i></i><i></i><i></i></span>', 22)}</div>
         <div class="lg-flag"><span class="lg-pole"></span>${waveFlag(`<span class="pflag"><em>${esc(p.short)}</em></span>`)}</div>
         <div class="lg-flash"></div>
