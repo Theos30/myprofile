@@ -17,6 +17,7 @@
     pack: '<path d="M7 3h10l1 3-1 15H7L6 6z"/><path d="M6.5 6h11"/>',
     grid: '<rect x="4" y="4" width="7" height="9" rx="2"/><rect x="13" y="4" width="7" height="9" rx="2"/><rect x="4" y="15" width="7" height="5" rx="2"/><rect x="13" y="15" width="7" height="5" rx="2"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',
+    right: '<path d="M9 5l7 7-7 7"/>',
     left: '<path d="M15 5l-7 7 7 7"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
@@ -103,46 +104,86 @@
     { id: 'infos', label: 'Sources', icon: 'info' }
   ];
   const parseRoute = () => { const [r, arg] = location.hash.slice(1).split('/'); return ROUTES.some(x => x.id === r) ? { r, arg } : { r: 'booster' }; };
+  const TITLES = { booster: 'Booster', collection: 'Collection', infos: 'Règles et sources' };
   function renderChrome() {
-    const { r } = parseRoute();
+    const { r, arg } = parseRoute();
+    const party = r === 'collection' && arg && partyById.get(arg);
+    $('#tn-left').innerHTML = party ? `<a class="tn-back" href="#collection">${icon('left')}<span>Collection</span></a>` : `<a class="tn-seal" href="#booster" aria-label="Scrutin, accueil"><i></i></a>`;
+    $('#tn-title').textContent = party ? party.name : TITLES[r];
     $('#navbar').innerHTML = ROUTES.map(x => `<a href="#${x.id}" ${x.id === r ? 'aria-current="page"' : ''}>${icon(x.icon)}<span>${x.label}</span></a>`).join('');
     $('#purse').innerHTML = `${icon('pack')}<b>${state.tokens}</b>`;
     $('#purse').title = plural(state.tokens, 'booster') + ' disponible' + (state.tokens > 1 ? 's' : '');
   }
-  function render() {
+  let lastRoute = null;
+  const ORDER = { booster: 0, collection: 1, infos: 2 };
+  function navDir(a, b) {
+    if (!a) return 'none';
+    if (a.r === b.r) return b.arg && !a.arg ? 'push' : !b.arg && a.arg ? 'pop' : 'none';
+    return ORDER[b.r] > ORDER[a.r] ? 'tab-fwd' : 'tab-back';
+  }
+  function paint() {
     renderChrome();
     const { r, arg } = parseRoute();
     $('#view').innerHTML = r === 'collection' ? (arg && partyById.has(arg) ? viewParty(partyById.get(arg)) : viewCollection()) : r === 'infos' ? viewInfos() : viewHome();
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0); onScroll(); motionIn();
   }
+  function render() {
+    const next = parseRoute(), dir = navDir(lastRoute, next); lastRoute = next;
+    if (dir !== 'none' && document.startViewTransition && !reduced()) {
+      document.documentElement.dataset.nav = dir;
+      const t = document.startViewTransition(paint);
+      t.finished.finally(() => { delete document.documentElement.dataset.nav; });
+    } else paint();
+  }
+  /* Motion : apparition en cascade, compteurs, défilement du titre */
+  function motionIn() {
+    const view = $('#view'); let k = 0;
+    view.querySelectorAll('.large-title, .rise-me, .row, .binder > *, .b-title, .block, .home > *, .summary-card, .party-head').forEach(el => {
+      const r = el.getBoundingClientRect(); if (r.top > innerHeight + 40) return;
+      el.style.setProperty('--i', Math.min(k++, 16)); el.classList.add('rise');
+    });
+    if (reduced()) return;
+    view.querySelectorAll('[data-count]').forEach(el => {
+      const to = +el.dataset.count, t0 = performance.now(), d = 900;
+      const step = now => { const x = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - x, 3); el.textContent = Math.round(to * e).toLocaleString('fr-FR'); if (x < 1) requestAnimationFrame(step); };
+      el.textContent = '0'; requestAnimationFrame(step);
+    });
+  }
+  function onScroll() { document.body.classList.toggle('scrolled', scrollY > 30); }
+  addEventListener('scroll', onScroll, { passive: true });
   const progress = p => { const ids = p.slots.filter(s => typeof s === 'string'); return { n: ids.filter(isOwned).length, t: ids.length }; };
 
   /* Accueil : le booster, un bouton, la progression par parti */
   function viewHome() {
     const have = CARDS.filter(c => isOwned(c.id)).length;
     return `<section class="home">
-      <button class="pack-btn" type="button" data-open aria-label="Ouvrir un booster">${packHTML()}</button>
+      <header class="large-title"><small>Présidentielle 2027</small><h1>Booster</h1></header>
+      <button class="pack-btn tilt" type="button" data-open aria-label="Ouvrir un booster">${packHTML()}</button>
       <div class="home-cta">
         <button class="btn btn-main" type="button" data-open>Ouvrir un booster</button>
         <button class="link-btn" type="button" data-drawer="odds">Chances d'obtention</button>
       </div>
       <div class="home-coll">
-        <div class="hc-head"><span>Collection</span><b>${have}<small> / ${CARDS.length}</small></b></div>
+        <a class="hc-head" href="#collection"><span>Votre collection</span><b><span data-count="${have}">${have}</span><small> / ${CARDS.length}</small></b>${icon('right')}</a>
+        <span class="hc-bar"><i style="width:${have / CARDS.length * 100}%"></i></span>
         <div class="chips">${PARTIES.map(p => { const g = progress(p); return `<a class="chip" href="#collection/${p.id}" style="--pc:${p.color}"><i style="--v:${g.t ? g.n / g.t : 0}"></i>${esc(p.short)}<small>${g.n}/${g.t}</small></a>`; }).join('')}</div>
       </div>
     </section>`;
   }
 
   /* Collection : une tuile par parti, puis un classeur de six cases */
+  const sigle = p => p.short.length <= 4 ? p.short : p.short.includes(' ') ? p.short.split(/\s+/).map(w => w[0]).join('').toUpperCase() : p.short.slice(0, 3).toUpperCase();
   function viewCollection() {
     const have = CARDS.filter(c => isOwned(c.id)).length;
     return `<section class="coll">
-      <header class="page-head"><h1>Collection</h1><p>${have} / ${CARDS.length} cartes · ${PARTIES.length - 1} partis par ordre alphabétique, puis les maires des autres étiquettes</p></header>
-      <div class="tiles">${PARTIES.map(p => {
+      <header class="large-title"><small>${PARTIES.length - 1} partis, puis les autres étiquettes</small><h1>Collection</h1></header>
+      <div class="summary-card"><span class="sc-num"><b data-count="${have}">${have}</b><small>/ ${CARDS.length} cartes</small></span><span class="hc-bar"><i style="width:${have / CARDS.length * 100}%"></i></span></div>
+      <div class="list">${PARTIES.map(p => {
         const g = progress(p), done = g.t && g.n === g.t;
-        return `<a class="tile ${done ? 'done' : ''}" href="#collection/${p.id}" style="--pc:${p.color}">
-          <span class="ring" style="--v:${g.t ? g.n / g.t : 0}"><b>${g.n}</b></span>
-          <span class="t-name">${esc(p.name)}</span><span class="t-sub">${g.n} sur ${g.t} · ${plural(p.counts.mayors, 'maire')}${p.missing.length ? ` · ${p.missing.length} à compléter` : ''}</span>
+        return `<a class="row ${done ? 'done' : ''}" href="#collection/${p.id}" style="--pc:${p.color}">
+          <span class="r-badge">${esc(sigle(p))}</span>
+          <span class="r-main"><b>${esc(p.name)}</b><small>${g.n} sur ${g.t} · ${plural(p.counts.mayors, 'maire')}${p.missing.length ? ` · ${p.missing.length} à compléter` : ''}</small></span>
+          <span class="r-ring" style="--v:${g.t ? g.n / g.t : 0}"><b>${g.t ? Math.round(g.n / g.t * 100) : 0}<small>%</small></b></span>${icon('right', 'r-chev')}
         </a>`;
       }).join('')}</div>
     </section>`;
@@ -157,7 +198,7 @@
     const g = progress(p);
     const figs = p.slots.slice(0, p.counts.figures), mayors = p.slots.slice(p.counts.figures);
     return `<section class="coll party" style="--pc:${p.color}">
-      <a class="back" href="#collection">${icon('left')}Collection</a>
+      <header class="large-title"><small>Collection · ${esc(p.short)}</small><h1>${esc(p.name)}</h1></header>
       <header class="party-head"><span class="ph-sigle">${esc(p.short)}</span><h1>${esc(p.name)}</h1><p>${g.n} / ${g.t} obtenues</p><span class="ph-bar"><i style="width:${g.t ? g.n / g.t * 100 : 0}%"></i></span></header>
       ${figs.length ? `<h2 class="b-title">Têtes d'affiche<small>${figs.length}</small></h2><div class="binder">${figs.map(slotHTML).join('')}</div>` : ''}
       ${mayors.length ? `<h2 class="b-title">Maires<small>${mayors.length} · élus en mars 2026</small></h2><div class="binder">${mayors.map(slotHTML).join('')}</div>` : ''}
@@ -173,7 +214,7 @@
     const photos = CARDS.filter(c => c.photo && (c.kind !== 'legend' || c.photo !== (CARDS.find(x => x.id === c.person) || {}).photo));
     const li = s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}${icon('external')}</a></li>`;
     return `<section class="infos">
-      <header class="page-head"><h1>Règles et sources</h1><p>Vérifié le ${CHECKED_ON} · ${CARDS.length} cartes</p></header>
+      <header class="large-title"><small>Vérifié le ${CHECKED_ON} · ${CARDS.length} cartes</small><h1>Sources</h1></header>
       <div class="block"><h2>Neutralité</h2>
         <p>Chaque parti a les mêmes emplacements : son candidat en ultra rare et en légendaire, puis une ultra rare, trois rares et deux peu communes pour les personnalités de son camp. Un emplacement sans personne vérifiée reste « À compléter ». Les partis sont présentés par ordre alphabétique.</p>
         <p>Les maires des villes de plus de 20 000 habitants et des chefs-lieux sont rangés selon le parti ou la nuance indiqués par la source ; ceux des autres étiquettes sont dans « Divers ». Leur nombre par parti reflète les résultats de mars 2026.</p>
@@ -199,7 +240,7 @@
   const sheet = $('#sheet');
   function openCard(id) {
     const c = byId.get(id), p = partyById.get(c.party), s = c.source || {};
-    sheet.innerHTML = `<div class="sheet-panel" style="--pc:${p.color}">
+    sheet.innerHTML = `<div class="sheet-panel" style="--pc:${p.color}"><span class="grabber" aria-hidden="true"></span>
       <button class="icon-btn sheet-close" type="button" data-close aria-label="Fermer">${icon('close')}</button>
       <div class="detail">
         ${cardHTML(c, { tag: 'div', cls: 'hero-card' })}
@@ -222,10 +263,36 @@
       </div></div>`;
     sheet.hidden = false; sheet.scrollTop = 0; document.body.classList.add('no-scroll');
   }
-  function closeSheet() { sheet.hidden = true; sheet.innerHTML = ''; document.body.classList.remove('no-scroll'); render(); }
+  function closeSheet() {
+    if (sheet.hidden || sheet.classList.contains('closing')) return;
+    const done = () => { sheet.classList.remove('closing', 'vt'); sheet.hidden = true; sheet.innerHTML = ''; document.body.classList.remove('no-scroll'); paint(); };
+    if (reduced()) return done();
+    sheet.classList.add('closing'); setTimeout(done, 340);
+  }
+  /* Ouverture avec morphing de la vignette vers la grande carte */
+  function openCardFrom(el, id) {
+    if (!document.startViewTransition || reduced()) return openCard(id);
+    el.style.viewTransitionName = 'hero'; document.documentElement.dataset.nav = 'sheet';
+    const t = document.startViewTransition(() => { el.style.viewTransitionName = ''; openCard(id); sheet.classList.add('vt'); const h = $('.hero-card', sheet); if (h) h.style.viewTransitionName = 'hero'; });
+    t.finished.finally(() => { const h = $('.hero-card', sheet); if (h) h.style.viewTransitionName = ''; delete document.documentElement.dataset.nav; });
+  }
+  /* Glisser la fiche vers le bas pour la fermer */
+  (() => {
+    let y0 = null, dy = 0, panel = null;
+    const start = y => { if (sheet.hidden || sheet.scrollTop > 0) return; panel = $('.sheet-panel', sheet); y0 = y; dy = 0; };
+    const move = (y, e) => { if (y0 === null || !panel) return; dy = Math.max(0, y - y0); if (dy > 4 && e.cancelable) e.preventDefault(); panel.style.transition = 'none'; panel.style.transform = `translateY(${dy}px)`; sheet.style.setProperty('--dim', String(Math.max(0, 1 - dy / 500))); };
+    const end = () => { if (y0 === null || !panel) return; y0 = null; panel.style.transition = ''; if (dy > 110) closeSheet(); else { panel.style.transform = ''; sheet.style.removeProperty('--dim'); } };
+    sheet.addEventListener('touchstart', e => start(e.touches[0].clientY), { passive: true });
+    sheet.addEventListener('touchmove', e => move(e.touches[0].clientY, e), { passive: false });
+    sheet.addEventListener('touchend', end);
+    sheet.addEventListener('mousedown', e => { if (e.target.closest('.grabber, .hero-card')) start(e.clientY); });
+    addEventListener('mousemove', e => move(e.clientY, e)); addEventListener('mouseup', end);
+  })();
 
   /* Inclinaison holographique de la carte en grand */
   document.addEventListener('pointermove', e => {
+    const pk = e.target.closest ? e.target.closest('.home .pack-btn') : null;
+    if (pk && !reduced()) { const r = pk.getBoundingClientRect(); pk.style.setProperty('--tx', (((e.clientX - r.left) / r.width - .5) * 16).toFixed(1) + 'deg'); pk.style.setProperty('--ty', ((.5 - (e.clientY - r.top) / r.height) * 12).toFixed(1) + 'deg'); }
     const el = e.target.closest ? e.target.closest('.hero-card, .flip.flipped .card') : null;
     if (!el || reduced()) return;
     const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -432,6 +499,7 @@
   }
 
   /* ───────── Toasts ───────── */
+  addEventListener('pointerout', e => { const pk = e.target.closest && e.target.closest('.home .pack-btn'); if (pk && !pk.contains(e.relatedTarget)) { pk.style.removeProperty('--tx'); pk.style.removeProperty('--ty'); } });
   function toast(msg) {
     const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
     $('#toasts').appendChild(t); setTimeout(() => t.classList.add('out'), 2600); setTimeout(() => t.remove(), 3000);
@@ -441,6 +509,7 @@
   document.addEventListener('click', e => {
     const q = s => e.target.closest(s);
     let el;
+    if (q('button, a, .card') && navigator.vibrate) try { navigator.vibrate(6); } catch (_) {}
     if (q('[data-stage-close]')) return closeStage();
     if (q('[data-open]')) { if (!stage.hidden) closeStage(false); return openBooster(); }
     if (!stage.hidden) {
@@ -451,7 +520,7 @@
       return;
     }
     if (q('[data-close]') || e.target === sheet) return closeSheet();
-    if ((el = q('button.card[data-id]'))) return openCard(el.dataset.id);
+    if ((el = q('button.card[data-id]'))) return openCardFrom(el, el.dataset.id);
     if ((el = q('[data-locked]'))) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); return toast('Pas encore obtenue. Ouvrez des boosters pour la trouver.'); }
     if (q('[data-drawer]')) return openDrawer();
     if (q('[data-drawer-close]') || e.target === drawer) return closeDrawer();
@@ -470,4 +539,10 @@
   });
   window.addEventListener('hashchange', render);
   render();
+  (() => {
+    const sp = $('#splash'); if (!sp) return;
+    let seen = false; try { seen = sessionStorage.getItem('scrutin-splash') === '1'; sessionStorage.setItem('scrutin-splash', '1'); } catch (_) {}
+    if (seen || reduced()) { sp.remove(); return; }
+    sp.classList.add('play'); setTimeout(() => sp.classList.add('out'), 1500); setTimeout(() => sp.remove(), 2200);
+  })();
 })();
