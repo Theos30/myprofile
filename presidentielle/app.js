@@ -170,7 +170,7 @@
     const figSrc = uniq(CARDS.filter(c => c.kind !== 'mayor').map(c => c.source));
     const mayorSrc = uniq(CARDS.filter(c => c.kind === 'mayor').map(c => c.source));
     const quotes = CARDS.filter(c => c.quote);
-    const photos = CARDS.filter(c => c.photo && c.kind !== 'legend');
+    const photos = CARDS.filter(c => c.photo && (c.kind !== 'legend' || c.photo !== (CARDS.find(x => x.id === c.person) || {}).photo));
     const li = s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}${icon('external')}</a></li>`;
     return `<section class="infos">
       <header class="page-head"><h1>Règles et sources</h1><p>Vérifié le ${CHECKED_ON} · ${CARDS.length} cartes</p></header>
@@ -394,7 +394,10 @@
       <div class="lg-scene p0">
         <div class="lg-world">${elyseeSVG()}</div>
         <div class="lg-tri">${waveFlag('<span class="tri"><i></i><i></i><i></i></span>', 22)}</div>
-        <div class="lg-flag"><span class="lg-pole"></span>${waveFlag(`<span class="pflag"><em>${esc(p.short)}</em></span>`)}</div>
+        <div class="lg-urn" aria-hidden="true">
+          <div class="urn-ballot" style="--bc:${p.color}"><small>Bulletin de vote</small><em>${esc(p.short)}</em></div>
+          <div class="urn-box"><span class="urn-lid"><i></i></span><span class="urn-glass"><b></b><b></b><b></b><b class="urn-new" style="--bc:${p.color}"></b><span class="urn-tag">Élection présidentielle 2027</span></span><span class="urn-base"></span></div>
+        </div>
         <div class="lg-flash"></div>
         <figure class="lg-quote"><blockquote></blockquote><figcaption></figcaption></figure>
         <p class="lg-place">Palais de l'Élysée · Paris</p>
@@ -406,11 +409,11 @@
     const scene = $('.lg-scene', stage), set = k => scene.className = 'lg-scene ' + k;
     await wait(300); if (!alive()) return; set('p1');               // plan large devant les grilles
     await wait(1500); if (!alive()) return; set('p1 p2');            // la caméra avance, drapeau du parti
-    await wait(1700); if (!alive()) return; set('p1 p2 p3');         // citation
+    await wait(3500); if (!alive()) return; set('p1 p2 p3');         // citation
     const q = c.quote || { text: '', label: '' };
     const bq = $('.lg-quote blockquote', scene), cap = $('.lg-quote figcaption', scene);
     const full = `« ${q.text} »`;
-    bq.textContent = full; cap.textContent = `${c.name} · ${q.label}`;
+    bq.textContent = full; cap.textContent = '';
     await wait(Math.min(4800, 2600 + full.length * 18)); if (!alive()) return;
     legendSkip();
   }
@@ -418,7 +421,7 @@
     const scene = $('.lg-scene', stage); if (!scene || run.flipped) return;
     run.seq++;
     const c = byId.get(run.pulls[run.i]), q = c.quote;
-    if (q) { $('.lg-quote blockquote', scene).textContent = `« ${q.text} »`; $('.lg-quote figcaption', scene).textContent = `${c.name} · ${q.label}`; }
+    if (q) { $('.lg-quote blockquote', scene).textContent = `« ${q.text} »`; $('.lg-quote figcaption', scene).textContent = ''; }
     scene.className = 'lg-scene p1 p2 p3 p4';
     setTimeout(flip, reduced() ? 0 : 420);
   }

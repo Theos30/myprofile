@@ -281,7 +281,7 @@ window.SCRUTIN = (() => {
   const srcOf = s => typeof s === 'string' ? SRC[s] : s;
   const CARDS = [];
   const add = c => {
-    c.photo = PHOTOS[c.person] || null;
+    c.photo = PHOTOS[c.id] || PHOTOS[c.person] || null;
     c.bio = BIOS[c.person] || null;
     c.program = PROGRAMMES[c.person] || null;
     c.source = srcOf(c.src);

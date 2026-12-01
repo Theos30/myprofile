@@ -1,4 +1,4 @@
-/* Photos sous licence libre (Wikimedia Commons), miniatures copiées le 30/11/2026, avec auteur, licence et page source. */
+/* Photos sous licence libre (Wikimedia Commons), créditées. Généré le 30/11/2026. */
 window.SCRUTIN_PHOTOS = {
  "marine-tondelier": {
   "file": "img/marine-tondelier.jpg",
@@ -1109,5 +1109,61 @@ window.SCRUTIN_PHOTOS = {
   "author": "Loachan",
   "license": "CC BY-SA 4.0",
   "url": "https://commons.wikimedia.org/wiki/File:Julien_Cornillet,_maire_et_entrepreneur.jpg"
+ },
+ "marine-tondelier-legende": {
+  "file": "img/marine-tondelier-legende.jpg",
+  "author": "Greenbox",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:20210819_tondelier.m-cr3.jpg"
+ },
+ "jean-luc-melenchon-legende": {
+  "file": "img/jean-luc-melenchon-legende.jpg",
+  "author": "Thomas Bresson",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Jean-Luc_M%C3%A9lenchon_2022_(cropped).jpg"
+ },
+ "fabien-roussel-legende": {
+  "file": "img/fabien-roussel-legende.jpg",
+  "author": "NakaraZn",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Fabien_Roussel_au_40e_congr%C3%A8s_du_PCF_%C3%A0_Lille.jpg",
+  "focus": "45% 10%"
+ },
+ "raphael-glucksmann-legende": {
+  "file": "img/raphael-glucksmann-legende.jpg",
+  "author": "Port!mimi!able",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Raphael_glucksman_6.jpg"
+ },
+ "marine-le-pen-legende": {
+  "file": "img/marine-le-pen-legende.jpg",
+  "author": "Vox España",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Marine_Le_Pen_%C3%A0_Mormant-sur-Vernisson_le_9_juin_2025.jpg"
+ },
+ "eric-zemmour-legende": {
+  "file": "img/eric-zemmour-legende.jpg",
+  "author": "ManoSolo13241324",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:%C3%89ric_zemmour_2023.jpg",
+  "focus": "50% 10%"
+ },
+ "edouard-philippe-legende": {
+  "file": "img/edouard-philippe-legende.jpg",
+  "author": "Ksiamon",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:%C3%89douard_Philippe_%C3%A0_Ch%C3%A2lons-en-Champagne_en_2023._(cropped).jpg"
+ },
+ "gabriel-attal-legende": {
+  "file": "img/gabriel-attal-legende.jpg",
+  "author": "Stenbocki maja",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Gabriel_Attal_in_2026.jpg"
+ },
+ "bruno-retailleau-legende": {
+  "file": "img/bruno-retailleau-legende.jpg",
+  "author": "© European Union, 1998 – 2025",
+  "license": "Attribution",
+  "url": "https://commons.wikimedia.org/wiki/File:Bruno_RETAILLEAU_(Minister_for_the_Interior,_France).jpg"
  }
 };
