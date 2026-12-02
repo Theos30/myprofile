@@ -1,4 +1,4 @@
-/* Photos sous licence libre (Wikimedia Commons), créditées. */
+/* Photos sous licence libre (Wikimedia Commons), créditées. Généré le 30/11/2026. */
 window.SCRUTIN_PHOTOS = {
  "marine-tondelier": {
   "file": "img/marine-tondelier.jpg",
@@ -1356,5 +1356,35 @@ window.SCRUTIN_PHOTOS = {
   "author": "Like tears in rain",
   "license": "CC BY-SA 4.0",
   "url": "https://commons.wikimedia.org/wiki/File:Alexis_Teillet_%C3%A0_la_c%C3%A9r%C3%A9monie_du_6_f%C3%A9vrier_1944.jpg"
+ },
+ "loic-gachon": {
+  "file": "img/loic-gachon.jpg",
+  "author": "Crk05",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Portrait_de_Lo%C3%AFc_Gachon.jpg"
+ },
+ "frederic-masquelier": {
+  "file": "img/frederic-masquelier.png",
+  "author": "Vincent THIERY",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Fr%C3%A9d%C3%A9ric_Masquelier.png"
+ },
+ "claude-sturni": {
+  "file": "img/claude-sturni.jpg",
+  "author": "Hag67",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Claude_Sturni.jpg"
+ },
+ "gregoire-de-lasteyrie": {
+  "file": "img/gregoire-de-lasteyrie.jpg",
+  "author": "Jérémy Barande",
+  "license": "CC BY-SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Gr%C3%A9goire_de_Lasteyrie_-_2018_(cropped).jpg"
+ },
+ "yves-nicolin": {
+  "file": "img/yves-nicolin.jpg",
+  "author": "Roannais42",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Portrait_Yves_NICOLIN.jpg"
  }
 };
