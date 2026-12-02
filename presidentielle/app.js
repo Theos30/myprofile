@@ -65,13 +65,21 @@
   const gems = r => `<span class="gems r-${r}" aria-hidden="true">${r === 'legend' ? icon('star') : r === 'ultra' ? icon('bolt') : '<i></i>'.repeat(RARITIES[r].rank)}</span>`;
   const BASE_OF = c => c.atk - c.why.scope;
   const roleOf = c => c.kind === 'mayor' ? (c.rarity === 'peu' ? 'Maire' : c.role) : c.role;
+  const SIL = '<span class="c-sil" aria-hidden="true"><svg viewBox="0 0 100 120"><circle cx="50" cy="40" r="19"/><path d="M14 120c0-26 16-42 36-42s36 16 36 42"/></svg></span>';
+  window.__SIL = SIL;
+  /* Précharger les photos d'un booster pour qu'elles soient prêtes au retournement */
+  const preloaded = new Map();
+  function preload(ids) {
+    return Promise.all(ids.map(id => { const c = byId.get(id); if (!c || !c.photo) return null;
+      if (!preloaded.has(c.photo.file)) { const im = new Image(); im.decoding = 'async'; im.src = c.photo.file; preloaded.set(c.photo.file, (im.decode ? im.decode() : Promise.resolve()).catch(() => {})); }
+      return preloaded.get(c.photo.file); }));
+  }
   function cardHTML(c, o = {}) {
     const p = partyById.get(c.party), R = RARITIES[c.rarity], tag = o.tag || 'button';
     return `<${tag} class="card r-${c.rarity} ${o.compact ? 'compact' : ''} ${o.cls || ''}" data-id="${c.id}" ${tag === 'button' ? 'type="button"' : ''}
         style="--pc:${p.color}" aria-label="${esc(c.name)}, ${esc(p.short)}, ${R.label}">
       <span class="c-art${c.photo ? '' : ' no-photo'}">
-        ${c.photo ? `<span class="c-mono">${esc(initials(c.name))}</span>` : `<span class="c-sil" aria-hidden="true"><svg viewBox="0 0 100 120"><circle cx="50" cy="40" r="19"/><path d="M14 120c0-26 16-42 36-42s36 16 36 42"/></svg><b>${esc(initials(c.name))}</b></span>`}
-        ${c.photo ? `<img src="${esc(c.photo.file)}" alt="" loading="lazy" decoding="async" style="object-position:${esc(c.photo.focus || '50% 20%')}" onerror="this.remove()">` : ''}
+        ${c.photo ? `<img src="${esc(c.photo.file)}" alt="" ${tag === 'button' ? 'loading="lazy"' : ''} decoding="sync" style="object-position:${esc(c.photo.focus || '50% 20%')}" onerror="this.parentNode.classList.add('no-photo');this.parentNode.insertAdjacentHTML('beforeend',window.__SIL);this.remove()">` : SIL}
       </span>
       <span class="c-top"><span class="c-party">${esc(c.label || p.short)}</span>${gems(c.rarity)}</span>
       <span class="c-cap">${c.rarity === 'legend' ? '<span class="c-kicker">Présidentielle 2027</span>' : ''}<span class="c-name">${esc(c.name)}</span><span class="c-role">${esc(c.rarity === 'legend' ? 'Candidat·e à l\'Élysée' : roleOf(c))}</span><span class="c-place">${esc(c.rarity === 'legend' ? p.name : c.place)}</span></span>
@@ -344,7 +352,7 @@
     const btn = $('[data-tear]', stage);
     if (!btn || btn.disabled) return;
     btn.disabled = true;
-    state.tokens -= 1; run.pulls = drawPack(run.force); state.recent = [...new Set([...run.pulls.slice().reverse(), ...(state.recent || [])])].slice(0, 20); run.before = new Set(Object.keys(state.owned).filter(isOwned));
+    state.tokens -= 1; run.pulls = drawPack(run.force); preload(run.pulls); state.recent = [...new Set([...run.pulls.slice().reverse(), ...(state.recent || [])])].slice(0, 20); run.before = new Set(Object.keys(state.owned).filter(isOwned));
     save(); renderChrome();
     $('.hint', stage).textContent = ' ';
     $('.pack', btn).classList.add('opening');
@@ -359,7 +367,7 @@
     if (c.rarity === 'legend') return legendReveal(c);
     $('#st-inner', stage).innerHTML = `<div class="reveal">
       <span class="pips">${run.pulls.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'on' : ''}"></i>`).join('')}</span>
-      <div class="flip r-${c.rarity} ${rank(c) >= 3 ? 'tease' : ''}"><span class="flip-inner"><span class="face face-back">${cardBack()}</span><span class="face face-front"></span></span></div>
+      <div class="flip r-${c.rarity} ${rank(c) >= 3 ? 'tease' : ''}"><span class="flip-inner"><span class="face face-back">${cardBack()}</span><span class="face face-front">${cardHTML(c, { tag: 'div', isNew: !run.before.has(c.id) })}</span></span></div>
       ${rarLine(c.rarity)}<p class="hint">&nbsp;</p></div>`;
     if (!$('.st-skip', stage)) stage.insertAdjacentHTML('beforeend', `<button class="link-btn st-skip" type="button" data-skip>Tout révéler ${icon('skip')}</button>`);
     clearTimeout(run.timer);
@@ -371,7 +379,7 @@
     const id = run.pulls[run.i], c = byId.get(id);
     state.owned[id] = count(id) + 1; save();
     const f = $('.flip', stage);
-    $('.face-front', f).innerHTML = cardHTML(c, { tag: 'div', isNew: !run.before.has(id) });
+    if (!$('.face-front .card', f)) $('.face-front', f).innerHTML = cardHTML(c, { tag: 'div', isNew: !run.before.has(id) });
     f.classList.add('flipped');
     $('.reveal .rar-line', stage).classList.add('show');
     $('.reveal .hint', stage).textContent = run.i < run.pulls.length - 1 ? 'Touchez pour continuer' : 'Touchez pour voir le résumé';
@@ -478,7 +486,7 @@
         <div class="lg-flash"></div>
         <figure class="lg-quote"><blockquote></blockquote><figcaption></figcaption></figure>
         <p class="lg-place">Palais de l'Élysée · Paris</p>
-        <div class="lg-card"><div class="flip r-legend"><span class="flip-inner"><span class="face face-back">${cardBack()}</span><span class="face face-front"></span></span></div></div>
+        <div class="lg-card"><div class="flip r-legend"><span class="flip-inner"><span class="face face-back">${cardBack()}</span><span class="face face-front">${cardHTML(c, { tag: 'div', isNew: !run.before.has(c.id) })}</span></span></div></div>
       </div>
       ${rarLine(c.rarity)}<p class="hint">Touchez pour passer</p></div>`;
     if (!$('.st-skip', stage)) stage.insertAdjacentHTML('beforeend', `<button class="link-btn st-skip" type="button" data-skip>Tout révéler ${icon('skip')}</button>`);
