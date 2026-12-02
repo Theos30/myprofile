@@ -157,10 +157,6 @@
   const sigle = p => p.short.length <= 4 ? p.short : p.short.includes(' ') ? p.short.split(/\s+/).map(w => w[0]).join('').toUpperCase() : p.short.slice(0, 3).toUpperCase();
   function viewHome() {
     const owned = CARDS.filter(c => isOwned(c.id)), have = owned.length;
-    const legends = CARDS.filter(c => c.rarity === 'legend');
-    const doneColl = PARTIES.filter(p => { const g = progress(p); return g.t && g.n === g.t; }).length;
-    const recent = (state.recent || []).filter(id => byId.has(id) && isOwned(id)).slice(0, 10);
-    const byRar = RARITY_ORDER.map(r => ({ r, n: owned.filter(c => c.rarity === r).length, t: CARDS.filter(c => c.rarity === r).length }));
     const tok = state.tokens;
     return `<section class="home home2">
       <header class="large-title"><small>Présidentielle 2027</small><h1>Accueil</h1></header>
@@ -179,36 +175,10 @@
         <button class="pack-btn hp-pack" type="button" data-open aria-label="Ouvrir un booster">${packHTML()}</button>
       </article>
 
-      <div class="kpis rise-me">
-        <a class="kpi" href="#collection"><small>Cartes</small><b data-count="${have}">${have}</b><span>sur ${CARDS.length}</span></a>
-        <a class="kpi k-gold" href="#collection"><small>Légendaires</small><b data-count="${owned.filter(c => c.rarity === 'legend').length}">${owned.filter(c => c.rarity === 'legend').length}</b><span>sur ${legends.length}</span></a>
-        <a class="kpi" href="#collection"><small>Complètes</small><b data-count="${doneColl}">${doneColl}</b><span>sur ${PARTIES.length} collections</span></a>
-      </div>
-
-      <section class="h-sec rise-me">
-        <header class="h-head"><h3>Par rareté</h3></header>
-        <div class="rar-grid">${byRar.slice().reverse().map(x => `<div class="rg r-${x.r}"><span class="rg-sw"></span><span class="rg-name">${RARITIES[x.r].label}</span><span class="rg-bar"><i style="width:${x.t ? x.n / x.t * 100 : 0}%"></i></span><b>${x.n}<small>/${x.t}</small></b></div>`).join('')}</div>
-      </section>
-
-      <section class="h-sec rise-me">
-        <header class="h-head"><h3>Les candidats</h3><small>Cartes légendaires</small></header>
-        <div class="rail">${legends.map(c => {
-          const p = partyById.get(c.party);
-          return isOwned(c.id) ? `<div class="rail-item">${cardHTML(c, { compact: true })}</div>`
-            : `<div class="rail-item"><div class="lock-card" style="--pc:${p.color}"><span class="lc-sig">${esc(sigle(p))}</span><span class="lc-ico">${icon('star')}</span><b>${esc(c.name)}</b><small>À obtenir</small></div></div>`;
-        }).join('')}</div>
-      </section>
-
-      <section class="h-sec rise-me">
-        <header class="h-head"><h3>Dernières cartes</h3>${recent.length ? `<a href="#collection">Tout voir</a>` : ''}</header>
-        ${recent.length ? `<div class="rail">${recent.map(id => `<div class="rail-item">${cardHTML(byId.get(id), { compact: true })}</div>`).join('')}</div>`
-          : `<div class="empty-note">${icon('pack')}<p>Vos nouvelles cartes apparaîtront ici après votre premier booster.</p></div>`}
-      </section>
-
-      <section class="h-sec rise-me">
-        <header class="h-head"><h3>Collections</h3><a href="#collection">Tout voir</a></header>
-        <div class="rail">${PARTIES.map(p => { const g = progress(p); return `<a class="coll-card" href="#collection/${p.id}" style="--pc:${p.color}"><span class="cc-top"><span class="r-badge">${esc(sigle(p))}</span><span class="r-ring" style="--v:${g.t ? g.n / g.t : 0}"><b>${g.t ? Math.round(g.n / g.t * 100) : 0}<small>%</small></b></span></span><b>${esc(p.name)}</b><small>${g.n} / ${g.t} cartes</small></a>`; }).join('')}</div>
-      </section>
+      <a class="home-prog rise-me" href="#collection">
+        <span class="hpg-top"><span>Votre collection</span><b><span data-count="${have}">${have}</span><small> / ${CARDS.length}</small></b>${icon('right')}</span>
+        <span class="hc-bar"><i style="width:${have / CARDS.length * 100}%"></i></span>
+      </a>
     </section>`;
   }
 
