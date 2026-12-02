@@ -99,12 +99,12 @@
 
   /* ───────── Navigation ───────── */
   const ROUTES = [
-    { id: 'booster', label: 'Booster', icon: 'pack' },
+    { id: 'booster', label: 'Accueil', icon: 'pack' },
     { id: 'collection', label: 'Collection', icon: 'grid' },
     { id: 'infos', label: 'Sources', icon: 'info' }
   ];
   const parseRoute = () => { const [r, arg] = location.hash.slice(1).split('/'); return ROUTES.some(x => x.id === r) ? { r, arg } : { r: 'booster' }; };
-  const TITLES = { booster: 'Booster', collection: 'Collection', infos: 'Règles et sources' };
+  const TITLES = { booster: 'Accueil', collection: 'Collection', infos: 'Règles et sources' };
   function renderChrome() {
     const { r, arg } = parseRoute();
     const party = r === 'collection' && arg && partyById.get(arg);
@@ -154,25 +154,65 @@
   const progress = p => { const ids = p.slots.filter(s => typeof s === 'string'); return { n: ids.filter(isOwned).length, t: ids.length }; };
 
   /* Accueil : le booster, un bouton, la progression par parti */
+  const sigle = p => p.short.length <= 4 ? p.short : p.short.includes(' ') ? p.short.split(/\s+/).map(w => w[0]).join('').toUpperCase() : p.short.slice(0, 3).toUpperCase();
   function viewHome() {
-    const have = CARDS.filter(c => isOwned(c.id)).length;
-    return `<section class="home">
-      <header class="large-title"><small>Présidentielle 2027</small><h1>Booster</h1></header>
-      <button class="pack-btn tilt" type="button" data-open aria-label="Ouvrir un booster">${packHTML()}</button>
-      <div class="home-cta">
-        <button class="btn btn-main" type="button" data-open>Ouvrir un booster</button>
-        <button class="link-btn" type="button" data-drawer="odds">Chances d'obtention</button>
+    const owned = CARDS.filter(c => isOwned(c.id)), have = owned.length;
+    const legends = CARDS.filter(c => c.rarity === 'legend');
+    const doneColl = PARTIES.filter(p => { const g = progress(p); return g.t && g.n === g.t; }).length;
+    const recent = (state.recent || []).filter(id => byId.has(id) && isOwned(id)).slice(0, 10);
+    const byRar = RARITY_ORDER.map(r => ({ r, n: owned.filter(c => c.rarity === r).length, t: CARDS.filter(c => c.rarity === r).length }));
+    const tok = state.tokens;
+    return `<section class="home home2">
+      <header class="large-title"><small>Présidentielle 2027</small><h1>Accueil</h1></header>
+
+      <article class="hero-pack rise-me">
+        <div class="hp-text">
+          <span class="hp-kicker"><i></i>Booster officiel</span>
+          <h2>Présidentielle<br><em>2027</em></h2>
+          <p>${PACK_SIZE} cartes, tous partis confondus. Au moins une peu commune.</p>
+          <div class="hp-actions">
+            <button class="btn hp-open" type="button" data-open>${icon('pack')}Ouvrir</button>
+            <span class="hp-tokens"><b>${tok}</b> ${tok > 1 ? 'disponibles' : 'disponible'}</span>
+          </div>
+          <button class="hp-odds" type="button" data-drawer="odds">Chances d'obtention ${icon('right')}</button>
+        </div>
+        <button class="pack-btn hp-pack" type="button" data-open aria-label="Ouvrir un booster">${packHTML()}</button>
+      </article>
+
+      <div class="kpis rise-me">
+        <a class="kpi" href="#collection"><small>Cartes</small><b data-count="${have}">${have}</b><span>sur ${CARDS.length}</span></a>
+        <a class="kpi k-gold" href="#collection"><small>Légendaires</small><b data-count="${owned.filter(c => c.rarity === 'legend').length}">${owned.filter(c => c.rarity === 'legend').length}</b><span>sur ${legends.length}</span></a>
+        <a class="kpi" href="#collection"><small>Complètes</small><b data-count="${doneColl}">${doneColl}</b><span>sur ${PARTIES.length} collections</span></a>
       </div>
-      <div class="home-coll">
-        <a class="hc-head" href="#collection"><span>Votre collection</span><b><span data-count="${have}">${have}</span><small> / ${CARDS.length}</small></b>${icon('right')}</a>
-        <span class="hc-bar"><i style="width:${have / CARDS.length * 100}%"></i></span>
-        <div class="chips">${PARTIES.map(p => { const g = progress(p); return `<a class="chip" href="#collection/${p.id}" style="--pc:${p.color}"><i style="--v:${g.t ? g.n / g.t : 0}"></i>${esc(p.short)}<small>${g.n}/${g.t}</small></a>`; }).join('')}</div>
-      </div>
+
+      <section class="h-sec rise-me">
+        <header class="h-head"><h3>Par rareté</h3></header>
+        <div class="rar-grid">${byRar.slice().reverse().map(x => `<div class="rg r-${x.r}"><span class="rg-sw"></span><span class="rg-name">${RARITIES[x.r].label}</span><span class="rg-bar"><i style="width:${x.t ? x.n / x.t * 100 : 0}%"></i></span><b>${x.n}<small>/${x.t}</small></b></div>`).join('')}</div>
+      </section>
+
+      <section class="h-sec rise-me">
+        <header class="h-head"><h3>Les candidats</h3><small>Cartes légendaires</small></header>
+        <div class="rail">${legends.map(c => {
+          const p = partyById.get(c.party);
+          return isOwned(c.id) ? `<div class="rail-item">${cardHTML(c, { compact: true })}</div>`
+            : `<div class="rail-item"><div class="lock-card" style="--pc:${p.color}"><span class="lc-sig">${esc(sigle(p))}</span><span class="lc-ico">${icon('star')}</span><b>${esc(c.name)}</b><small>À obtenir</small></div></div>`;
+        }).join('')}</div>
+      </section>
+
+      <section class="h-sec rise-me">
+        <header class="h-head"><h3>Dernières cartes</h3>${recent.length ? `<a href="#collection">Tout voir</a>` : ''}</header>
+        ${recent.length ? `<div class="rail">${recent.map(id => `<div class="rail-item">${cardHTML(byId.get(id), { compact: true })}</div>`).join('')}</div>`
+          : `<div class="empty-note">${icon('pack')}<p>Vos nouvelles cartes apparaîtront ici après votre premier booster.</p></div>`}
+      </section>
+
+      <section class="h-sec rise-me">
+        <header class="h-head"><h3>Collections</h3><a href="#collection">Tout voir</a></header>
+        <div class="rail">${PARTIES.map(p => { const g = progress(p); return `<a class="coll-card" href="#collection/${p.id}" style="--pc:${p.color}"><span class="cc-top"><span class="r-badge">${esc(sigle(p))}</span><span class="r-ring" style="--v:${g.t ? g.n / g.t : 0}"><b>${g.t ? Math.round(g.n / g.t * 100) : 0}<small>%</small></b></span></span><b>${esc(p.name)}</b><small>${g.n} / ${g.t} cartes</small></a>`; }).join('')}</div>
+      </section>
     </section>`;
   }
 
   /* Collection : une tuile par parti, puis un classeur de six cases */
-  const sigle = p => p.short.length <= 4 ? p.short : p.short.includes(' ') ? p.short.split(/\s+/).map(w => w[0]).join('').toUpperCase() : p.short.slice(0, 3).toUpperCase();
   function viewCollection() {
     const have = CARDS.filter(c => isOwned(c.id)).length;
     return `<section class="coll">
@@ -334,7 +374,7 @@
     const btn = $('[data-tear]', stage);
     if (!btn || btn.disabled) return;
     btn.disabled = true;
-    state.tokens -= 1; run.pulls = drawPack(run.force); run.before = new Set(Object.keys(state.owned).filter(isOwned));
+    state.tokens -= 1; run.pulls = drawPack(run.force); state.recent = [...new Set([...run.pulls.slice().reverse(), ...(state.recent || [])])].slice(0, 20); run.before = new Set(Object.keys(state.owned).filter(isOwned));
     save(); renderChrome();
     $('.hint', stage).textContent = ' ';
     $('.pack', btn).classList.add('opening');
