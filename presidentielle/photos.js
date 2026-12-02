@@ -1,4 +1,4 @@
-/* Photos sous licence libre (Wikimedia Commons), créditées. Généré le 30/11/2026. */
+/* Photos sous licence libre (Wikimedia Commons), créditées. */
 window.SCRUTIN_PHOTOS = {
  "marine-tondelier": {
   "file": "img/marine-tondelier.jpg",
@@ -1165,5 +1165,196 @@ window.SCRUTIN_PHOTOS = {
   "author": "© European Union, 1998 – 2025",
   "license": "Attribution",
   "url": "https://commons.wikimedia.org/wiki/File:Bruno_RETAILLEAU_(Minister_for_the_Interior,_France).jpg"
+ },
+ "helene-de-comarmond": {
+  "file": "img/helene-de-comarmond.jpg",
+  "author": "Tchevallier94",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:HDC-ELECTION-2018-PUP.jpg",
+  "focus": "58% 12%"
+ },
+ "francois-ouzilleau": {
+  "file": "img/francois-ouzilleau.jpg",
+  "author": "BobLeponge78",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Fran%C3%A7ois_Ouzilleau_en_2015.jpg"
+ },
+ "bruno-gallier": {
+  "file": "img/bruno-gallier.jpg",
+  "author": "Poudou99",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Brunoy-RERD-IMG_0488_Bruno_Gallier.jpg"
+ },
+ "eric-berdoati": {
+  "file": "img/eric-berdoati.jpg",
+  "author": "Abrbrbr",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:%C3%89ric_Berdoati_(cropped).jpg"
+ },
+ "christine-bost": {
+  "file": "img/christine-bost.jpg",
+  "author": "VilledEysines",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Christine_BOST.jpg"
+ },
+ "alain-cremont": {
+  "file": "img/alain-cremont.jpg",
+  "author": "Pierre.charvet",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Alain_Cremont.jpg"
+ },
+ "michel-labardin": {
+  "file": "img/michel-labardin.jpg",
+  "author": "ActuaLitté",
+  "license": "CC BY-SA 2.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Michel_Labardin_-_2023_(cropped).jpg"
+ },
+ "vincent-bouget": {
+  "file": "img/vincent-bouget.jpg",
+  "author": "Ernest'Dan",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Vincent_Bouget_et_Alain_Clary_(cropped).jpg"
+ },
+ "guillaume-guerin": {
+  "file": "img/guillaume-guerin.jpg",
+  "author": "Thierry Laporte",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Guillaume_Gu%C3%A9rin.jpg"
+ },
+ "francois-grosdidier": {
+  "file": "img/francois-grosdidier.jpg",
+  "author": "Fredamas",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Fran%C3%A7ois_Grosdidier_-_25-08-2025_-_Metz.jpg"
+ },
+ "bruno-beschizza": {
+  "file": "img/bruno-beschizza.jpg",
+  "author": "Nico4624",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Bruno_BESCHIZZA.jpg"
+ },
+ "philippe-laurent": {
+  "file": "img/philippe-laurent.jpg",
+  "author": "MaximeChamby",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Photo_PHL_2022.jpg"
+ },
+ "nicolas-rouly": {
+  "file": "img/nicolas-rouly.jpg",
+  "author": "Alexamalag",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:NicolasRouly.jpeg"
+ },
+ "ambdilwahedou-soumaila": {
+  "file": "img/ambdilwahedou-soumaila.jpg",
+  "author": "Claudio Centonze / European Union, 2023 / EC - Audiovisual Service",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Ambdilwahedou_Soumaila_-_2023_(cropped).jpg"
+ },
+ "pierre-fond": {
+  "file": "img/pierre-fond.jpg",
+  "author": "Reinedesarchers",
+  "license": "CC0",
+  "url": "https://commons.wikimedia.org/wiki/File:Pierre_Fond_in_March_2022.jpg"
+ },
+ "jean-philippe-gautrais": {
+  "file": "img/jean-philippe-gautrais.jpg",
+  "author": "Pamputt",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Jean-Philippe_Gautrais_%C3%A0_la_F%C3%AAte_de_l%27Humanit%C3%A9_2023.jpg"
+ },
+ "agnes-pottier-dumas": {
+  "file": "img/agnes-pottier-dumas.jpg",
+  "author": "Unknown authorUnknown author",
+  "license": "Attribution",
+  "url": "https://commons.wikimedia.org/wiki/File:Maire_de_Levallois_Agn%C3%A8s_Pottier-Dumas_with_James_Shih-Chung_Cheng,_Director_of_Sports_Administration,_Ministry_of_Education_2024-08-08.jpg",
+  "focus": "28% 25%"
+ },
+ "herve-chevreau": {
+  "file": "img/herve-chevreau.png",
+  "author": "Chris93",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Herv%C3%A9_Chevreau.png"
+ },
+ "patrice-leclerc": {
+  "file": "img/patrice-leclerc.jpg",
+  "author": "Jeffboyevanneroy",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Patrice_leclerc.jpg"
+ },
+ "jerome-viaud": {
+  "file": "img/jerome-viaud.jpg",
+  "author": "Anne Marie SORDI",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:J%C3%A9r%C3%B4me_VIAUD.jpg"
+ },
+ "gilles-gascon": {
+  "file": "img/gilles-gascon.png",
+  "author": "Kite Ruswal",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Gilles_Gascon.png",
+  "focus": "48% 15%"
+ },
+ "gilles-lurton": {
+  "file": "img/gilles-lurton.jpg",
+  "author": "Paul Brounais",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Gilles_Lurton_perron_Assembl%C3%A9e_(cropped).jpg"
+ },
+ "marc-gricourt": {
+  "file": "img/marc-gricourt.jpg",
+  "author": "Ville de Blois - T. Bourgoin",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Marc_Gricourt_-_Maire_de_Blois.jpg"
+ },
+ "christophe-rivenq": {
+  "file": "img/christophe-rivenq.jpg",
+  "author": "EiluJ30",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Christophe_Rivenq.jpg",
+  "focus": "62% 20%"
+ },
+ "boris-ravignon": {
+  "file": "img/boris-ravignon.jpg",
+  "author": "Guillaumemarechal08",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Photo_de_Boris_Ravignon_-_Maire_de_Charleville-M%C3%A9zi%C3%A8res.jpg"
+ },
+ "nicolas-isnard": {
+  "file": "img/nicolas-isnard.jpg",
+  "author": "Solucomm",
+  "license": "CC BY-SA 3.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Nicolas_Isnard_2014.jpg"
+ },
+ "pierre-cuny": {
+  "file": "img/pierre-cuny.jpg",
+  "author": "CabTH57100",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Pierre_cuny.jpg",
+  "focus": "52% 18%"
+ },
+ "karine-traval-michelet": {
+  "file": "img/karine-traval-michelet.jpg",
+  "author": "Zoecaro",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Karine_Traval-Michelet.jpg"
+ },
+ "zartoshte-bakhtiari": {
+  "file": "img/zartoshte-bakhtiari.jpg",
+  "author": "Claudio Centonze / European Union, 2023 / EC - Audiovisual Service",
+  "license": "CC BY 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Zartoshte_Bakhtiari_-_2023_(cropped).jpg"
+ },
+ "frederic-augis": {
+  "file": "img/frederic-augis.jpg",
+  "author": "Mairie JLT",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Fr%C3%A9d%C3%A9ric_Augis_-_Septembre_2019.jpg"
+ },
+ "alexis-teillet": {
+  "file": "img/alexis-teillet.jpg",
+  "author": "Like tears in rain",
+  "license": "CC BY-SA 4.0",
+  "url": "https://commons.wikimedia.org/wiki/File:Alexis_Teillet_%C3%A0_la_c%C3%A9r%C3%A9monie_du_6_f%C3%A9vrier_1944.jpg"
  }
 };
