@@ -1013,3 +1013,10 @@ body.scrolled .topnav { background: rgba(11, 20, 49, .78); box-shadow: 0 .5px 0 
 .hp-pack .pack-year { font-size: 2.4rem; }
 .hp-tokens { white-space: nowrap; }
 .hp-actions { gap: 10px; }
+
+/* Carte sans photo libre : portrait stylisé bleu nuit et or */
+.c-art.no-photo { background: radial-gradient(90% 60% at 50% 0%, color-mix(in srgb, var(--pc) 45%, #1b2d63), transparent 70%), repeating-linear-gradient(115deg, transparent 0 .9em, rgba(255, 255, 255, .03) .9em 1em), linear-gradient(170deg, #16295a, #0a1230) !important; }
+.c-sil { position: relative; display: grid; place-items: center; width: 62%; margin-bottom: 1.4em; }
+.c-sil svg { width: 100%; overflow: visible; fill: rgba(243, 226, 166, .07); stroke: rgba(226, 199, 122, .55); stroke-width: 1.4; }
+.c-sil b { position: absolute; top: 33%; translate: 0 -50%; font: 700 1.5em/1 var(--f-display); letter-spacing: .04em; color: rgba(243, 226, 166, .85); }
+.card.r-ultra .c-sil, .card.r-legend .c-sil { animation: breathe-soft 6s ease-in-out infinite; transform-origin: 50% 35%; }

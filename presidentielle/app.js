@@ -69,8 +69,8 @@
     const p = partyById.get(c.party), R = RARITIES[c.rarity], tag = o.tag || 'button';
     return `<${tag} class="card r-${c.rarity} ${o.compact ? 'compact' : ''} ${o.cls || ''}" data-id="${c.id}" ${tag === 'button' ? 'type="button"' : ''}
         style="--pc:${p.color}" aria-label="${esc(c.name)}, ${esc(p.short)}, ${R.label}">
-      <span class="c-art">
-        <span class="c-mono">${esc(initials(c.name))}</span>
+      <span class="c-art${c.photo ? '' : ' no-photo'}">
+        ${c.photo ? `<span class="c-mono">${esc(initials(c.name))}</span>` : `<span class="c-sil" aria-hidden="true"><svg viewBox="0 0 100 120"><circle cx="50" cy="40" r="19"/><path d="M14 120c0-26 16-42 36-42s36 16 36 42"/></svg><b>${esc(initials(c.name))}</b></span>`}
         ${c.photo ? `<img src="${esc(c.photo.file)}" alt="" loading="lazy" decoding="async" style="object-position:${esc(c.photo.focus || '50% 20%')}" onerror="this.remove()">` : ''}
       </span>
       <span class="c-top"><span class="c-party">${esc(c.label || p.short)}</span>${gems(c.rarity)}</span>
