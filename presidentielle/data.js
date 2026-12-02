@@ -3,7 +3,7 @@
  *
  * Règles éditoriales :
  *  - une collection par parti (ordre alphabétique) et une collection « Divers » pour les maires des autres étiquettes ;
- *  - chaque parti a les mêmes emplacements de personnalités : son candidat (ultra rare et légendaire), puis
+ *  - chaque parti a les mêmes emplacements de personnalités : son candidat (en légendaire uniquement), puis
  *    1 ultra rare, 3 rares, 2 peu communes ; s'y ajoutent ses maires (communes, peu communes au-delà de 150 000 habitants) ;
  *  - uniquement des faits vérifiables : nom, fonction, territoire. Seule citation : la déclaration de candidature,
  *    mot pour mot et sourcée, pour chaque candidat ;
@@ -20,7 +20,7 @@ window.SCRUTIN = (() => {
     commune: { label: 'Commune',     rank: 1, weight: 61.5, odds: '61,5 %', desc: 'Maires élus en mars 2026 (villes de plus de 20 000 habitants et chefs-lieux).' },
     peu:     { label: 'Peu commune', rank: 2, weight: 26.5, odds: '26,5 %', desc: 'Parlementaires, cadres de parti et maires des plus grandes villes (plus de 150 000 habitants).' },
     rare:    { label: 'Rare',        rank: 3, weight: 9,    odds: '9 %',    desc: 'Figures nationales autour des candidats.' },
-    ultra:   { label: 'Ultra rare',  rank: 4, weight: 2.5,  odds: '2,5 %',  desc: 'Les candidats et chefs de file, et la première figure de leur camp.' },
+    ultra:   { label: 'Ultra rare',  rank: 4, weight: 2.5,  odds: '2,5 %',  desc: 'Les chefs de file et premières figures de chaque camp (hors candidats).' },
     legend:  { label: 'Légendaire',  rank: 5, weight: 0.5,  odds: '0,5 %',  desc: 'Les candidats déclarés, en version Élysée, avec leur déclaration de candidature.' }
   };
   /* Emplacements de « personnalités » identiques pour chaque parti, en plus du candidat et des maires */
@@ -290,8 +290,9 @@ window.SCRUTIN = (() => {
   const figureNames = new Set(FIGURES.map(f => f.name));
   FIGURES.forEach(f => {
     const person = slug(f.name);
-    add(Object.assign({}, f, { id: person, person, kind: f.rarity === 'commune' ? 'mayor' : 'figure' }));
-    if (f.candidate) add(Object.assign({}, f, { id: person + '-legende', person, rarity: 'legend', kind: 'legend', quote: QUOTES[person] || null }));
+    /* Les candidats à la présidentielle n'existent qu'en légendaire */
+    if (!f.candidate) add(Object.assign({}, f, { id: person, person, kind: f.rarity === 'commune' ? 'mayor' : 'figure' }));
+    else add(Object.assign({}, f, { id: person + '-legende', person, rarity: 'legend', kind: 'legend', quote: QUOTES[person] || null }));
   });
   /* Maires : un maire déjà présent comme personnalité n'a pas de seconde carte */
   (window.SCRUTIN_MAYORS || []).forEach(m => {

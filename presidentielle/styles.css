@@ -1020,3 +1020,10 @@ body.scrolled .topnav { background: rgba(11, 20, 49, .78); box-shadow: 0 .5px 0 
 .c-sil svg { width: 100%; overflow: visible; fill: rgba(243, 226, 166, .07); stroke: rgba(226, 199, 122, .55); stroke-width: 1.4; }
 .c-sil b { position: absolute; top: 33%; translate: 0 -50%; font: 700 1.5em/1 var(--f-display); letter-spacing: .04em; color: rgba(243, 226, 166, .85); }
 .card.r-ultra .c-sil, .card.r-legend .c-sil { animation: breathe-soft 6s ease-in-out infinite; transform-origin: 50% 35%; }
+
+/* Barre d'onglets sans drapeau : bleu nuit comme le bandeau, repère doré */
+.navbar.tabbar { background: linear-gradient(170deg, rgba(22, 38, 86, .92), rgba(10, 18, 48, .96)) !important; backdrop-filter: saturate(1.4) blur(20px) !important; -webkit-backdrop-filter: saturate(1.4) blur(20px) !important; box-shadow: 0 -.5px 0 rgba(201, 162, 74, .55), 0 -14px 30px -12px rgba(0, 0, 0, .6) !important; }
+.navbar.tabbar::after { background: repeating-linear-gradient(115deg, transparent 0 22px, rgba(255, 255, 255, .025) 22px 23px); }
+.tabbar a, .tabbar a:nth-child(1), .tabbar a:nth-child(2), .tabbar a:nth-child(3) { color: rgba(245, 242, 232, .55) !important; opacity: 1; }
+.tabbar a[aria-current] { color: #f3e2a6 !important; }
+.hp-actions { flex-wrap: wrap; row-gap: 8px; } .hp-text { position: relative; z-index: 2; }

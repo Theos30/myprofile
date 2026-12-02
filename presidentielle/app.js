@@ -226,7 +226,7 @@
     return `<section class="infos">
       <header class="large-title"><small>Vérifié le ${CHECKED_ON} · ${CARDS.length} cartes</small><h1>Sources</h1></header>
       <div class="block"><h2>Neutralité</h2>
-        <p>Chaque parti a les mêmes emplacements : son candidat en ultra rare et en légendaire, puis une ultra rare, trois rares et deux peu communes pour les personnalités de son camp. Un emplacement sans personne vérifiée reste « À compléter ». Les partis sont présentés par ordre alphabétique.</p>
+        <p>Chaque parti a les mêmes emplacements : son candidat, uniquement en légendaire, puis une ultra rare, trois rares et deux peu communes pour les personnalités de son camp. Un emplacement sans personne vérifiée reste « À compléter ». Les partis sont présentés par ordre alphabétique.</p>
         <p>Les maires des villes de plus de 20 000 habitants et des chefs-lieux sont rangés selon le parti ou la nuance indiqués par la source ; ceux des autres étiquettes sont dans « Divers ». Leur nombre par parti reflète les résultats de mars 2026.</p>
         <p>Les cartes n'indiquent que des faits : nom, fonction, territoire. La seule citation est la déclaration de candidature de chaque candidat, mot pour mot et sourcée. Les parcours se limitent à la formation et aux mandats. Chaque candidat a trois mesures de programme sourcées, jouées comme actions.</p>
         <p>Pas de logo : les drapeaux de parti sont une simple couleur et un sigle. Les photos viennent de Wikimedia Commons, sous licence libre et créditées ; sinon, la carte affiche des initiales.</p></div>
