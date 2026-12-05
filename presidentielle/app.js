@@ -262,6 +262,7 @@
       <button class="icon-btn sheet-close" type="button" data-close aria-label="Fermer">${icon('close')}</button>
       <div class="detail">
         ${cardHTML(c, { tag: 'div', cls: 'hero-card' })}
+        <p class="swipe-hint">Glissez la carte pour voir la suivante</p>
         <div class="d-head">${rarLine(c.rarity)}<h2>${esc(c.name)}</h2><p>${esc(c.kind === 'mayor' ? 'Maire de ' + c.place : c.role + ' · ' + c.place)}</p></div>
         ${c.quote ? `<figure class="quote"><blockquote>« ${esc(c.quote.text)} »</blockquote><figcaption><a href="${esc(c.quote.url)}" target="_blank" rel="noopener">${esc(c.quote.label)}${icon('external')}</a></figcaption></figure>` : ''}
         <dl class="stats">
@@ -523,8 +524,52 @@
     $('#toasts').appendChild(t); setTimeout(() => t.classList.add('out'), 2600); setTimeout(() => t.remove(), 3000);
   }
 
+  /* ───────── Swipe : la carte suit le doigt ───────── */
+  let swallowClick = false;
+  function swipeable(getEl, onSwipe, opts = {}) {
+    let x0 = null, y0 = 0, dx = 0, el = null, horiz = null;
+    const down = e => { el = getEl(e); if (!el) return; x0 = e.clientX; y0 = e.clientY; dx = 0; horiz = null; };
+    const move = e => {
+      if (x0 === null || !el) return;
+      dx = e.clientX - x0; const dy = e.clientY - y0;
+      if (horiz === null && Math.hypot(dx, dy) > 8) horiz = Math.abs(dx) > Math.abs(dy);
+      if (!horiz) return;
+      if (e.cancelable) e.preventDefault();
+      el.style.transition = 'none';
+      el.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`;
+      el.style.opacity = String(Math.max(.35, 1 - Math.abs(dx) / 600));
+    };
+    const up = () => {
+      if (x0 === null || !el) return;
+      const target = el, d = dx, h = horiz; x0 = null; el = null;
+      if (!h) return;
+      swallowClick = true; setTimeout(() => { swallowClick = false; }, 60);
+      const far = Math.abs(d) > (opts.threshold || 70);
+      target.style.transition = 'transform .32s cubic-bezier(.22,1,.36,1), opacity .32s';
+      if (far && onSwipe(d < 0 ? 1 : -1, target) !== false) {
+        target.style.transform = `translateX(${d < 0 ? -140 : 140}vw) rotate(${d < 0 ? -18 : 18}deg)`; target.style.opacity = '0';
+      } else { target.style.transform = ''; target.style.opacity = ''; }
+    };
+    document.addEventListener('pointerdown', down);
+    document.addEventListener('pointermove', move, { passive: false });
+    document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+  }
+  /* Ouverture du booster : glisser la carte pour passer à la suivante */
+  swipeable(e => (!stage.hidden && (!run.legend || run.flipped) && e.target.closest('.reveal .flip')) || null, (dir, el) => {
+    if (!run.flipped) { el.style.transform = ''; el.style.opacity = ''; flip(); return false; }
+    setTimeout(() => { if (run.i < run.pulls.length - 1) showReveal(run.i + 1); else summary(); }, 200);
+  });
+  /* Fiche carte : glisser à gauche ou à droite pour voir la carte suivante ou précédente */
+  swipeable(e => (!sheet.hidden && e.target.closest('.sheet .hero-card')) || null, (dir, el) => {
+    const ids = [...document.querySelectorAll('#view button.card[data-id]')].map(b => b.dataset.id);
+    const cur = el.dataset.id, k = ids.indexOf(cur), next = ids[k + dir];
+    if (k < 0 || !next) return false;
+    setTimeout(() => { openCard(next); const h = $('.hero-card', sheet); if (h && !reduced()) h.animate([{ transform: `translateX(${dir * 60}vw) rotate(${dir * 8}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' }); }, 160);
+  });
+
   /* ───────── Événements ───────── */
   document.addEventListener('click', e => {
+    if (swallowClick) { swallowClick = false; return; }
     const q = s => e.target.closest(s);
     let el;
     if (q('button, a, .card') && navigator.vibrate) try { navigator.vibrate(6); } catch (_) {}

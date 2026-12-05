@@ -1027,3 +1027,5 @@ body.scrolled .topnav { background: rgba(11, 20, 49, .78); box-shadow: 0 .5px 0 
 .tabbar a, .tabbar a:nth-child(1), .tabbar a:nth-child(2), .tabbar a:nth-child(3) { color: rgba(245, 242, 232, .55) !important; opacity: 1; }
 .tabbar a[aria-current] { color: #f3e2a6 !important; }
 .hp-actions { flex-wrap: wrap; row-gap: 8px; } .hp-text { position: relative; z-index: 2; }
+.reveal .flip, .sheet .hero-card { touch-action: pan-y; cursor: grab; }
+.swipe-hint { margin: -8px 0 0; font-size: .72rem; color: var(--ink-3); }
